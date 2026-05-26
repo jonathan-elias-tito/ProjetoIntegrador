@@ -1,0 +1,37 @@
+<div style="display: flex; height: 100vh; font-family: sans-serif; background: #f8f9fa; margin: 0;">
+
+  <div style="width: 250px; background: #111; color: white; padding: 20px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.5em; display: flex; align-items: center; gap: 10px;">
+        🍽️ RestauranteApp
+      </h2>
+      <small style="color: #888; display: block; margin-top: 5px;">Painel do Dono</small>
+    </div>
+
+    <nav style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+      <a routerLink="/informacoes-gerais" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: white; text-decoration: none; padding: 12px; border-radius: 8px; transition: 0.2s;" [style.background]="'#00a86b'">
+        📊 Informações Gerais
+      </a>
+      <a routerLink="/estoque" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
+        📦 Estoque
+      </a>
+      <a routerLink="/cardapio" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
+        ✂️ Cardápio
+      </a>
+      <a routerLink="/clientes" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
+        👥 Clientes
+      </a>
+      <a routerLink="/cozinha" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
+        🍳 Cozinha
+      </a>
+      <a routerLink="/entregadores" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
+        🚚 Entregadores
+      </a>
+    </nav>
+  </div>
+
+  <div style="flex: 1; padding: 40px; overflow-y: auto; box-sizing: border-box;">
+    <router-outlet></router-outlet>
+  </div>
+
+</div>
