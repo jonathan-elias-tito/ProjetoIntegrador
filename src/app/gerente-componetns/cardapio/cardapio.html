@@ -70,14 +70,9 @@
 
       <div class="ingredient-row" *ngFor="let ing of pratoEmEdicao.ingredientes; let i = index">
         <select [(ngModel)]="ing.nome" (change)="recalcularFinancasEdicao()">
-          <option value="Carne Bovina">Carne Bovina</option>
-          <option value="Tomate">Tomate</option>
-          <option value="Cebola">Cebola</option>
-          <option value="Massa">Massa</option>
-          <option value="Queijo">Queijo</option>
-          <option value="Alho">Alho</option>
-          <option value="Alface">Alface</option>
-          <option value="Frango">Frango</option>
+          <option *ngFor="let nomeOpcao of opcoesIngredientes" [value]="nomeOpcao.nome">
+            {{ nomeOpcao.nome }}
+          </option>
         </select>
 
         <div class="input-weight-wrapper">

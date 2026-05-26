@@ -1,0 +1,77 @@
+<div class="container-estoque">
+  <div class="header-actions" *ngIf="!exibindoFormulario">
+    <div>
+      <h1 class="title">📦 Controle de Estoque</h1>
+      <p class="subtitle">Gerencie os produtos do estoque, acompanhe validades e níveis de insumos.</p>
+    </div>
+    <button class="btn-create" (click)="abrirFormularioNovo()">+ Cadastrar Produto</button>
+  </div>
+
+  <div class="estoque-grid" *ngIf="!exibindoFormulario">
+    <div class="estoque-card"
+         *ngFor="let item of listaEstoque"
+         [ngClass]="getStatusEstoque(item.quantidade, item.unidade).classe">
+
+      <div class="card-header-row">
+        <h3 class="item-name">📦 {{ item.nome }}</h3>
+        <span class="status-badge">{{ getStatusEstoque(item.quantidade, item.unidade).label }}</span>
+      </div>
+
+      <div class="qty-display-section">
+        <span class="qty-number">{{ item.quantidade }}</span>
+        <span class="qty-unit">{{ item.unidade === 'Unidades' ? 'unidades' : 'kg' }}</span>
+
+        <div class="qty-arrows">
+          <button (click)="alterarQuantidadeRapida(item.id, 1)">▲</button>
+          <button (click)="alterarQuantidadeRapida(item.id, -1)">▼</button>
+        </div>
+      </div>
+
+      <div class="card-details-dates">
+        <p><strong>Última compra:</strong> {{ item.ultimaCompra }}</p>
+        <p><strong>Última verificação:</strong> {{ item.ultimaVerificacao }}</p>
+      </div>
+
+      <div class="card-footer-actions">
+        <button class="btn-card-edit" (click)="abrirFormularioEdicao(item)">📝 Editar</button>
+        <button class="btn-card-delete" (click)="deletarInsumo(item.id)">🗑️</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-estoque-container" *ngIf="exibindoFormulario">
+    <h2 class="form-title">{{ modoEdicao ? 'Editar Produto' : 'Cadastrar Novo Produto' }}</h2>
+
+    <div class="form-group">
+      <label>Nome do Produto <span class="required">*</span></label>
+      <input type="text" [(ngModel)]="itemEmEdicao.nome" placeholder="Ex: Tomate">
+    </div>
+
+    <div class="form-group">
+      <label>Quantidade <span class="required">*</span></label>
+      <input type="number" [(ngModel)]="itemEmEdicao.quantidade" placeholder="Ex: 50">
+    </div>
+
+    <div class="form-group">
+      <label>Unidade <span class="required">*</span></label>
+      <select [(ngModel)]="itemEmEdicao.unidade">
+        <option *ngFor="let und of unidadesDisponiveis" [value]="und">{{ und }}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Última Compra <span class="required">*</span></label>
+      <input type="date" [(ngModel)]="itemEmEdicao.ultimaCompra">
+    </div>
+
+    <div class="form-group">
+      <label>Última Verificação / Validade <span class="required">*</span></label>
+      <input type="date" [(ngModel)]="itemEmEdicao.ultimaVerificacao">
+    </div>
+
+    <div class="form-buttons-row">
+      <button class="btn-save-form" (click)="salvarInsumo()">Salvar</button>
+      <button class="btn-cancel-form" (click)="cancelar()">Cancelar</button>
+    </div>
+  </div>
+</div>
