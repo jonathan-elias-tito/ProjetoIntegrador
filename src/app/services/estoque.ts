@@ -1,41 +1,54 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Firestore, collection, collectionData, doc, addDoc, updateDoc, deleteDoc } from '@angular/fire/firestore';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class EstoqueService {
-  private listaEstoque = [
-    { id: 1, nome: 'Tomate', quantidade: 50, unidade: 'Quilogramas (kg)', ultimaCompra: '2026-03-20', ultimaVerificacao: '2026-03-25', custoPorKg: 15.00 },
-    { id: 2, nome: 'Cebola', quantidade: 30, unidade: 'Quilogramas (kg)', ultimaCompra: '2026-03-18', ultimaVerificacao: '2026-03-24', custoPorKg: 10.00 },
-    { id: 3, nome: 'Alho', quantidade: 10, unidade: 'Quilogramas (kg)', ultimaCompra: '2026-03-15', ultimaVerificacao: '2026-03-22', custoPorKg: 40.00 },
-    { id: 4, nome: 'Carne Bovina', quantidade: 5, unidade: 'Quilogramas (kg)', ultimaCompra: '2026-03-10', ultimaVerificacao: '2026-03-20', custoPorKg: 70.00 },
-    { id: 5, nome: 'Frango', quantidade: 8, unidade: 'Quilogramas (kg)', ultimaCompra: '2026-03-12', ultimaVerificacao: '2026-03-21', custoPorKg: 25.00 },
-    { id: 6, nome: 'Massa', quantidade: 25, unidade: 'Quilogramas (kg)', ultimaCompra: '2026-03-14', ultimaVerificacao: '2026-03-23', custoPorKg: 20.00 },
-    { id: 7, nome: 'Queijo', quantidade: 12, unidade: 'Quilogramas (kg)', ultimaCompra: '2026-03-16', ultimaVerificacao: '2026-03-24', custoPorKg: 60.00 },
-    { id: 8, nome: 'Alface', quantidade: 15, unidade: 'Unidades', ultimaCompra: '2026-03-22', ultimaVerificacao: '2026-03-25', custoPorKg: 2.00 }
-  ];
+  private firestore = inject(Firestore);
 
-  getInsumos() {
-    return this.listaEstoque;
+  // 1. Busca os insumos mapeando os campos exatamente como estão no seu Firebase
+  getInsumos(): Observable<any[]> {
+    const estoqueCollection = collection(this.firestore, 'estoque');
+
+    return collectionData(estoqueCollection, { idField: 'id' }).pipe(
+      map((acoes: any[]) => {
+        return acoes.map(item => ({
+          id: item.id,
+          nome: item.nome,
+          quantidade: item.quantidade,
+          unidade: item.unidade,
+          custoPorKg: item.custoPorKg,
+          ultimaCompra: item.ultimaCompra,
+          ultimaVerificacao: item.ultimaVerificacao
+        }));
+      })
+    ) as Observable<any[]>;
   }
 
-  getDadosInsumos() {
-    return this.listaEstoque;
+  getDadosInsumos(): Observable<any[]> {
+    return this.getInsumos();
   }
 
+  // 2. Adiciona um novo insumo no banco
   adicionarInsumo(novo: any) {
-    this.listaEstoque.push(novo);
+    const estoqueCollection = collection(this.firestore, 'estoque');
+    const { id, ...dadosParaSalvar } = novo;
+    return addDoc(estoqueCollection, dadosParaSalvar);
   }
 
-  atualizarInsumo(id: number, atualizado: any) {
-    const index = this.listaEstoque.findIndex(i => i.id === id);
-    if (index !== -1) {
-      this.listaEstoque[index] = { ...this.listaEstoque[index], ...atualizado };
-    }
+  // 3. Atualiza um insumo existente
+  atualizarInsumo(id: string, atualizado: any) {
+    const documentoRef = doc(this.firestore, `estoque/${id}`);
+    const { id: _, ...dadosParaAtualizar } = atualizado;
+    return updateDoc(documentoRef, dadosParaAtualizar);
   }
 
-  deletarInsumo(id: number) {
-    const index = this.listaEstoque.findIndex(i => i.id === id);
-    if (index !== -1) this.listaEstoque.splice(index, 1);
+  // 4. Deleta um insumo do banco
+  deletarInsumo(id: string) {
+    const documentoRef = doc(this.firestore, `estoque/${id}`);
+    return deleteDoc(documentoRef);
   }
-}
+} // 🔥 ESTA CHAVE FECHA A CLASSE CERTINHO!

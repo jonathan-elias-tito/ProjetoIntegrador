@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EstoqueService } from '../../services/estoque';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-estoque',
@@ -63,18 +64,26 @@ import { EstoqueService } from '../../services/estoque';
     .btn-cancel-form { background: #e5e7eb; color: #374151; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; }
   `]
 })
-export class EstoqueComponent implements OnInit {
+export class EstoqueComponent implements OnInit, OnDestroy {
   listaEstoque: any[] = [];
   exibindoFormulario = false;
   modoEdicao = false;
   itemEmEdicao: any = {};
-
   unidadesDisponiveis = ['Quilogramas (kg)', 'Gramas (g)', 'Unidades', 'Litros (L)', 'Mililitros (ml)'];
+
+  private subEstoque!: Subscription;
 
   constructor(private estoqueService: EstoqueService) {}
 
   ngOnInit() {
-    this.listaEstoque = this.estoqueService.getInsumos();
+    // 🔥 CORREÇÃO: Escuta as atualizações em tempo real do banco de dados
+    this.subEstoque = this.estoqueService.getInsumos().subscribe((dados: any[]) => {
+      this.listaEstoque = dados;
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.subEstoque) this.subEstoque.unsubscribe();
   }
 
   getStatusEstoque(quantidade: number, unidade: string) {
@@ -90,21 +99,21 @@ export class EstoqueComponent implements OnInit {
     }
   }
 
-  alterarQuantidadeRapida(id: number, valor: number) {
+  alterarQuantidadeRapida(id: string, valor: number) {
     const item = this.listaEstoque.find(i => i.id === id);
     if (item) {
       if (item.quantidade + valor < 0) {
         alert("❌ Erro: Estoque não pode ficar negativo!");
         return;
       }
-      item.quantidade = Math.round((item.quantidade + valor) * 100) / 100;
+      const novaQtde = Math.round((item.quantidade + valor) * 100) / 100;
+      this.estoqueService.atualizarInsumo(id, { ...item, quantidade: novaQtde });
     }
   }
 
   abrirFormularioNovo() {
     this.modoEdicao = false;
     this.itemEmEdicao = {
-      id: Math.floor(Math.random() * 10000),
       nome: '',
       quantidade: null,
       unidade: 'Quilogramas (kg)',
@@ -135,7 +144,7 @@ export class EstoqueComponent implements OnInit {
       return;
     }
     if (!this.itemEmEdicao.ultimaVerificacao) {
-      alert("❌ Erro: Informe a data de validade ou última verificação!");
+      alert("❌ Erro: Informe a data de validade!");
       return;
     }
 
@@ -145,14 +154,13 @@ export class EstoqueComponent implements OnInit {
       this.estoqueService.adicionarInsumo(this.itemEmEdicao);
     }
 
-    this.listaEstoque = this.estoqueService.getInsumos();
     this.exibindoFormulario = false;
   }
 
-  deletarInsumo(id: number) {
+  // 🔥 CORREÇÃO: Alinhado o parâmetro para receber string (ID do Firebase) e removido atribuições de array direta
+  deletarInsumo(id: string) {
     if (confirm("Deseja remover este insumo permanentemente do estoque?")) {
       this.estoqueService.deletarInsumo(id);
-      this.listaEstoque = this.estoqueService.getInsumos();
     }
   }
 
