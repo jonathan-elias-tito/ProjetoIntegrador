@@ -1,107 +1,111 @@
-<div class="container" font-family="sans-serif">
-  <div class="header-actions">
-    <h1 class="title">✂️ Gerenciar Cardápio</h1>
-    <button class="btn-create" (click)="abrirFormularioNovo()">
-      <span>+</span> Criar Novo Prato
-    </button>
+<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <div>
+    <h1 style="margin: 0; font-size: 2.2rem; font-weight: 700; color: #111;">Cardápio</h1>
+    <p style="margin: 5px 0 0 0; color: #666; font-size: 1.1rem;">Gerencie os pratos do cardápio</p>
   </div>
-  <p class="subtitle">Gerencie os pratos, adicione ingredientes e acompanhe suas margens de lucro.</p>
+  <button *ngIf="!exibindoFormulario" (click)="abrirFormularioNovo()" style="background-color: #00a86b; color: white; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+    <span style="font-size: 1.3rem; line-height: 1;">+</span> Criar Novo Prato
+  </button>
+</div>
 
-  <div class="menu-grid" *ngIf="!exibindoFormulario">
-    <div class="menu-card" *ngFor="let prato of listaPratos">
-      <div class="card-content">
-        <h2 class="prato-nome">{{ prato.nome }}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; width: 100%; font-family: 'Segoe UI', Roboto, sans-serif;" *ngIf="!exibindoFormulario">
+  <div *ngFor="let prato of listaPratos"
+       style="background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.04), 0 2px 4px rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #f0f0f0;">
 
-        <p class="section-label">Ingredientes:</p>
-        <div class="ingredients-list">
-          <span class="ingredient-badge" *ngFor="let ing of prato.ingredientes">
+    <div>
+      <div style="width: 100%; height: 180px; background-color: #eaeaea; background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80'); background-size: cover; background-position: center;"></div>
+
+      <div style="padding: 20px;">
+        <h2 style="margin: 0 0 10px 0; font-size: 1.4rem; font-weight: 600; color: #1a202c;">{{ prato.nome }}</h2>
+
+        <span style="color: #718096; font-size: 0.9rem; display: block; margin-bottom: 8px;">Ingredientes:</span>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;">
+          <span *ngFor="let ing of prato.ingredientes" style="background: #f1f3f5; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; color: #495057; border: 1px solid #e9ecef;">
             {{ ing.nome }} ({{ ing.quantidade }} kg)
+          </span>
+          <span *ngIf="!prato.ingredientes || prato.ingredientes.length === 0" style="color: #a0aec0; font-style: italic; font-size: 0.85rem;">
+            Nenhum ingrediente adicionado
           </span>
         </div>
 
-        <div class="financials">
-          <div class="fin-row">
-            <span>Custo:</span>
-            <strong>R$ {{ prato.custo.toFixed(2) }}</strong>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.95rem; border-top: 1px dashed #edf2f7; padding-top: 12px;">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: #718096;">Custo:</span>
+            <strong style="color: #2d3748;">R$ {{ (prato.custo || 0) | number:'1.2-2' }}</strong>
           </div>
-          <div class="fin-row price-row">
-            <span>Preço:</span>
-            <strong class="text-green">R$ {{ prato.preco.toFixed(2) }}</strong>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: #718096;">Preço:</span>
+            <strong style="color: #38a169; font-size: 1.1rem;">R$ {{ prato.preco | number:'1.2-2' }}</strong>
           </div>
-          <div class="fin-row">
-            <span>Margem:</span>
-            <strong>{{ prato.margem }}%</strong>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: #718096;">Margem:</span>
+            <strong style="color: #2d3748;">{{ prato.margem || '0%' }}</strong>
           </div>
-          <div class="fin-row">
-            <span>Disponível:</span>
-            <span class="text-teal">{{ prato.disponiveis }} pratos</span>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: #718096;">Disponível:</span>
+            <strong style="color: #3182ce;">16 pratos</strong>
           </div>
         </div>
       </div>
+    </div>
 
-      <div class="card-actions">
-        <button class="btn-edit" (click)="abrirFormularioEdicao(prato)">
-          📝 Editar
-        </button>
-        <button class="btn-delete" (click)="deletarPrato(prato.id)">
-          🗑️
-        </button>
-      </div>
+    <div style="padding: 0 20px 20px 20px; display: flex; gap: 10px;">
+      <button (click)="abrirFormularioEdicao(prato)" style="flex: 1; background-color: #1a1d20; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+        <span>✏️</span> Editar
+      </button>
+      <button (click)="deletarPrato(prato.id)" style="background-color: #e53e3e; color: white; border: none; padding: 12px 14px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <span style="font-size: 1.1rem; line-height: 1;">🗑️</span>
+      </button>
     </div>
   </div>
+</div>
 
-  <div class="form-container" *ngIf="exibindoFormulario">
-    <h2 class="form-title">{{ modoEdicao ? 'Editar Prato' : 'Criar Novo Prato' }}</h2>
+<div style="background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 520px; margin: 30px auto; font-family: 'Segoe UI', sans-serif; border: 1px solid #e2e8f0;" *ngIf="exibindoFormulario">
+  <h2 style="margin-top: 0; color: #1a202c; margin-bottom: 20px; font-size: 1.4rem; font-weight: 600; border-bottom: 2px solid #edf2f7; padding-bottom: 10px;">
+    {{ modoEdicao ? 'Editar Prato' : 'Cadastrar Prato' }}
+  </h2>
 
-    <div class="form-group">
-      <label>Nome do Prato <span style="color: red;">*</span></label>
-      <input type="text" [(ngModel)]="pratoEmEdicao.nome" placeholder="Ex: Filé Mignon Grelhado">
+  <form (ngSubmit)="salvarPrato()">
+    <div style="margin-bottom: 16px;">
+      <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #4a5568;">Nome do Prato</label>
+      <input type="text" [(ngModel)]="pratoEmEdicao.nome" name="nome" placeholder="Ex: Filé Mignon" style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; box-sizing: border-box;">
     </div>
 
-    <div class="ingredients-form-section">
-      <div class="section-header">
-        <label>Ingredientes <span style="color: red;">*</span></label>
-        <button class="btn-add-ingredient" (click)="adicionarIngredienteAoPrato()">+ Adicionar</button>
+    <div style="margin-bottom: 18px; background: #f7fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span style="font-weight: 600; color: #4a5568; font-size: 0.9rem;">Ingredientes Necessários</span>
+        <button type="button" (click)="adicionarIngredienteAoPrato()" style="background: #3182ce; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">+ Add</button>
       </div>
 
-      <p *ngIf="pratoEmEdicao.ingredientes.length === 0" style="color: #ea4335; font-size: 0.9rem; margin: 5px 0 15px 0;">
-        ⚠️ Atenção: É necessário adicionar pelo menos 1 ingrediente para este prato.
-      </p>
-
-      <div class="ingredient-row" *ngFor="let ing of pratoEmEdicao.ingredientes; let i = index">
-        <select [(ngModel)]="ing.nome" (change)="recalcularFinancasEdicao()">
-          <option *ngFor="let nomeOpcao of opcoesIngredientes" [value]="nomeOpcao.nome">
-            {{ nomeOpcao.nome }}
-          </option>
+      <div *ngFor="let ing of pratoEmEdicao.ingredientes; let i = index" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+        <select [(ngModel)]="ing.nome" name="ingNome-{{i}}" (change)="recalcularFinancasEdicao()" style="flex: 2; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; background: white;">
+          <option value="" disabled selected>Insumo</option>
+          <option *ngFor="let opcao of opcoesIngredientes" [value]="opcao.nome">{{ opcao.nome }}</option>
         </select>
-
-        <div class="input-weight-wrapper">
-          <input type="number" step="0.01" [(ngModel)]="ing.quantidade" (input)="recalcularFinancasEdicao()" placeholder="0.00">
-          <span class="unit-label">kg</span>
-        </div>
-
-        <button class="btn-remove-ingredient" (click)="removerIngredienteDoPrato(i)">🗑️</button>
+        <input type="number" [(ngModel)]="ing.quantidade" name="ingQtd-{{i}}" (input)="recalcularFinancasEdicao()" placeholder="kg" style="width: 70px; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px;">
+        <button type="button" (click)="removerIngredienteDoPrato(i)" style="background: #e53e3e; color: white; border: none; padding: 8px 10px; border-radius: 6px; cursor: pointer;">✕</button>
       </div>
     </div>
 
-    <div class="financials-form-grid">
-      <div class="form-group">
-        <label>Custo (R$)</label>
-        <input type="number" [(ngModel)]="pratoEmEdicao.custo" readonly class="input-disabled">
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; background: #f0fdf4; padding: 12px; border-radius: 8px;">
+      <div>
+        <label style="display: block; font-size: 0.8rem; color: #166534; font-weight: 600; margin-bottom: 4px;">CUSTO</label>
+        <input type="number" [(ngModel)]="pratoEmEdicao.custo" name="custo" readonly style="width: 100%; padding: 8px; border: 1px solid #bbf7d0; border-radius: 6px; background: #e6fbf1; font-weight: bold;">
       </div>
-      <div class="form-group">
-        <label>Preço (R$) <span style="color: red;">*</span></label>
-        <input type="number" [(ngModel)]="pratoEmEdicao.preco" (input)="recalcularFinancasEdicao()" placeholder="0.00">
+      <div>
+        <label style="display: block; font-size: 0.8rem; color: #166534; font-weight: 600; margin-bottom: 4px;">PREÇO VENDA</label>
+        <input type="number" [(ngModel)]="pratoEmEdicao.preco" name="preco" (input)="recalcularFinancasEdicao()" style="width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; font-weight: bold;">
       </div>
-      <div class="form-group">
-        <label>Margem (%)</label>
-        <input type="text" [value]="pratoEmEdicao.margem" readonly class="input-disabled">
+      <div>
+        <label style="display: block; font-size: 0.8rem; color: #166534; font-weight: 600; margin-bottom: 4px;">MARGEM</label>
+        <input type="text" [value]="pratoEmEdicao.margem" readonly style="width: 100%; padding: 8px; border: 1px solid #bbf7d0; border-radius: 6px; background: #e6fbf1; text-align: center; font-weight: bold;">
       </div>
     </div>
 
-    <div class="form-actions-buttons">
-      <button class="btn-save" (click)="salvarPrato()">Salvar</button>
-      <button class="btn-cancel" (click)="cancelarEdicao()">Cancelar</button>
+    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <button type="button" (click)="cancelarEdicao()" style="background-color: #edf2f7; color: #4a5568; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 500;">Cancelar</button>
+      <button type="submit" style="background-color: #00a86b; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600;">Salvar Prato</button>
     </div>
-  </div>
+  </form>
 </div>

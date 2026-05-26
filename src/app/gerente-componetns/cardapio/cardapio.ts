@@ -1,113 +1,101 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { EstoqueService } from '../../services/estoque';
 import { CardapioService } from '../../services/cardapio';
+import { EstoqueService } from '../../services/estoque';
 import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-cardapio',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './cardapio.html',
-  styles: [`
-    .container { padding: 25px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fdfdfd; }
-    .header-actions { display: flex; justify-content: space-between; align-items: center; }
-    .title { color: #111; margin: 0; font-size: 1.8rem; font-weight: 700; }
-    .subtitle { color: #666; margin: 5px 0 25px 0; font-size: 0.95rem; }
-    .btn-create { background: #00a86b; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 10px; }
-    .menu-card { background: white; border: 1px solid #eef0f2; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
-    .card-content { padding: 20px; }
-    .prato-nome { font-size: 1.3rem; margin: 0 0 15px 0; color: #1a1a1a; font-weight: 600; }
-    .section-label { font-size: 0.85rem; color: #777; font-weight: bold; margin: 10px 0 5px 0; }
-    .ingredients-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; }
-    .ingredient-badge { background: #f1f3f5; color: #495057; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; }
-    .financials { border-top: 1px dashed #eef0f2; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .fin-row { display: flex; justify-content: space-between; font-size: 0.9rem; color: #555; }
-    .price-row { font-size: 1rem; font-weight: bold; }
-    .text-green { color: #00a86b; }
-    .text-teal { color: #008080; font-weight: bold; }
-    .card-actions { display: flex; border-top: 1px solid #eef0f2; background: #fafafa; padding: 10px 15px; gap: 8px; justify-content: space-between; align-items: center; }
-    .btn-edit { background: #1a1a1a; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; flex: 1; font-size: 0.85rem; text-align: center; }
-    .btn-delete { background: #ea4335; color: white; border: none; width: 36px; height: 36px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .form-container { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 30px; max-width: 650px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin: 0 auto; }
-    .form-title { font-size: 1.6rem; margin: 0 0 20px 0; color: #111; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
-    .form-group label { font-weight: bold; font-size: 0.9rem; color: #333; }
-    .form-group input, .form-group select { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; outline: none; }
-    .ingredients-form-section { margin-bottom: 20px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .btn-add-ingredient { background: #00a86b; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
-    .ingredient-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-    .ingredient-row select { flex: 2; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .input-weight-wrapper { display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 8px; padding-right: 10px; flex: 1; background: white; }
-    .input-weight-wrapper input { border: none; padding: 10px; width: 100%; border-radius: 8px 0 0 8px; outline: none; }
-    .unit-label { color: #666; font-size: 0.9rem; }
-    .btn-remove-ingredient { background: #ea4335; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
-    .financials-form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 25px; }
-    .input-disabled { background: #f8fafc; color: #64748b; cursor: not-allowed; }
-    .form-actions-buttons { display: flex; gap: 15px; }
-    .btn-save { background: #00a86b; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; font-size: 1rem; }
-    .btn-cancel { background: #e2e8f0; color: #333; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; flex: 1; font-size: 1rem; }
-  `]
+  templateUrl: './cardapio.html'
 })
 export class CardapioComponent implements OnInit, OnDestroy {
+  private cardapioService = inject(CardapioService);
+  private estoqueService = inject(EstoqueService);
+  private cdr = inject(ChangeDetectorRef);
+
   listaPratos: any[] = [];
-  exibindoFormulario = false;
-  modoEdicao = false;
-  pratoEmEdicao: any = {};
-  opcoesIngredientes: any[] = [];
+  opcoesIngredientes: any[] = []; // Carrega os itens do estoque para vincular no prato
 
-  private subInsumos!: Subscription;
-  private subPratos!: Subscription;
+  private subCardapio!: Subscription;
+  private subEstoque!: Subscription;
 
-  constructor(
-    private estoqueService: EstoqueService,
-    private cardapioService: CardapioService
-  ) {}
+  exibindoFormulario: boolean = false;
+  modoEdicao: boolean = false;
+
+  // 🔥 Mapeado exatamente como o seu HTML exige
+  pratoEmEdicao: any = {
+    id: null,
+    nome: '',
+    custo: 0,
+    preco: 0,
+    margem: '0%',
+    ingredientes: []
+  };
 
   ngOnInit() {
-    // CORREÇÃO: Puxa os dados em tempo real usando o método principal getInsumos() para evitar conflitos de tipos
-    this.subInsumos = this.estoqueService.getInsumos().subscribe((dados: any[]) => {
-      this.opcoesIngredientes = dados;
+    // Escuta os pratos do cardápio
+    this.subCardapio = this.cardapioService.getPratos().subscribe({
+      next: (dados) => {
+        this.listaPratos = dados;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Erro ao ler cardápio:', err)
     });
 
-    // Carrega os pratos em tempo real do Firestore
-    this.subPratos = this.cardapioService.getPratos().subscribe((pratos: any[]) => {
-      this.listaPratos = pratos;
+    // Escuta o estoque para ter as opções de ingredientes e calcular custos automaticamente
+    this.subEstoque = this.estoqueService.getInsumos().subscribe({
+      next: (dados) => {
+        this.opcoesIngredientes = dados;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Erro ao ler estoque para ingredientes:', err)
     });
-  }
-
-  ngOnDestroy() {
-    if (this.subInsumos) this.subInsumos.unsubscribe();
-    if (this.subPratos) this.subPratos.unsubscribe();
-  }
-
-  deletarPrato(id: string) {
-    if(confirm("Tem certeza que deseja deletar este prato das nuvens?")) {
-      this.cardapioService.deletarPrato(id);
-    }
   }
 
   abrirFormularioNovo() {
     this.modoEdicao = false;
-    this.pratoEmEdicao = {
-      nome: '', custo: 0, preco: null, margem: 0, disponiveis: 10, ingredientes: []
-    };
     this.exibindoFormulario = true;
+    this.pratoEmEdicao = {
+      id: null,
+      nome: '',
+      custo: 0,
+      preco: 0,
+      margem: '0%',
+      ingredientes: []
+    };
+    this.cdr.detectChanges();
   }
 
-  abrirFormularioEdicao(prato: any) {
+  abrirFormularioEdicao(item: any) {
     this.modoEdicao = true;
-    this.pratoEmEdicao = JSON.parse(JSON.stringify(prato));
     this.exibindoFormulario = true;
+    this.pratoEmEdicao = {
+      ...item,
+      custo: item.custo || 0,
+      margem: item.margem || '0%',
+      ingredientes: item.ingredientes ? [...item.ingredientes] : []
+    };
+    this.recalcularFinancasEdicao();
+  }
+
+  cancelarEdicao() {
+    this.exibindoFormulario = false;
+    this.cdr.detectChanges();
+  }
+
+  cancelar() {
+    this.cancelarEdicao();
   }
 
   adicionarIngredienteAoPrato() {
-    const padrao = this.opcoesIngredientes.length > 0 ? this.opcoesIngredientes[0].nome : '';
-    this.pratoEmEdicao.ingredientes.push({ nome: padrao, quantidade: null });
-    this.recalcularFinancasEdicao();
+    this.pratoEmEdicao.ingredientes.push({
+      nome: '',
+      quantidade: 0
+    });
+    this.cdr.detectChanges();
   }
 
   removerIngredienteDoPrato(index: number) {
@@ -117,52 +105,68 @@ export class CardapioComponent implements OnInit, OnDestroy {
 
   recalcularFinancasEdicao() {
     let custoTotal = 0;
-    this.pratoEmEdicao.ingredientes.forEach((ing: any) => {
-      const insumoEstoque = this.opcoesIngredientes.find(i => i.nome === ing.nome);
-      const precoQuilo = insumoEstoque ? insumoEstoque.custoPorKg : 0;
-      custoTotal += ((ing.quantidade || 0) * precoQuilo);
-    });
 
-    this.pratoEmEdicao.custo = Math.round(custoTotal * 100) / 100;
-
-    if (this.pratoEmEdicao.preco > 0 && this.pratoEmEdicao.custo > 0) {
-      const margemCalculada = ((this.pratoEmEdicao.preco - this.pratoEmEdicao.custo) / this.pratoEmEdicao.custo) * 100;
-      this.pratoEmEdicao.margem = Math.round(margemCalculada);
-    } else {
-      this.pratoEmEdicao.margem = 0;
+    // Calcula o custo com base nos insumos do estoque
+    if (this.pratoEmEdicao.ingredientes && this.pratoEmEdicao.ingredientes.length > 0) {
+      this.pratoEmEdicao.ingredientes.forEach((ing: any) => {
+        const insumoCorrespondente = this.opcoesIngredientes.find(i => i.nome === ing.nome);
+        if (insumoCorrespondente && insumoCorrespondente.custoPorKg) {
+          custoTotal += (insumoCorrespondente.custoPorKg * (ing.quantidade || 0));
+        }
+      });
     }
+
+    this.pratoEmEdicao.custo = Number(custoTotal.toFixed(2));
+
+    // Calcula a margem de lucro
+    const preco = this.pratoEmEdicao.preco || 0;
+    if (preco > 0 && this.pratoEmEdicao.custo > 0) {
+      const margemCalculada = ((preco - this.pratoEmEdicao.custo) / preco) * 100;
+      this.pratoEmEdicao.margem = margemCalculada.toFixed(0) + '%';
+    } else if (preco > 0 && this.pratoEmEdicao.custo === 0) {
+      this.pratoEmEdicao.margem = '100%';
+    } else {
+      this.pratoEmEdicao.margem = '0%';
+    }
+
+    this.cdr.detectChanges();
   }
 
   salvarPrato() {
-    if (!this.pratoEmEdicao.nome || !this.pratoEmEdicao.nome.trim()) {
-      alert("❌ Erro: O nome do prato é obrigatório!");
-      return;
-    }
-    if (!this.pratoEmEdicao.ingredientes || this.pratoEmEdicao.ingredientes.length === 0) {
-      alert("❌ Erro: Adicione pelo menos 1 ingrediente!");
-      return;
-    }
-    const itemInvalido = this.pratoEmEdicao.ingredientes.some((ing: any) => !ing.quantidade || ing.quantidade <= 0);
-    if (itemInvalido) {
-      alert("❌ Erro: Informe uma quantidade válida!");
-      return;
-    }
-    if (!this.pratoEmEdicao.preco || this.pratoEmEdicao.preco <= 0) {
-      alert("❌ Erro: O preço deve ser válido!");
-      return;
-    }
+    const dadosParaSalvar = {
+      nome: this.pratoEmEdicao.nome,
+      preco: this.pratoEmEdicao.preco || 0,
+      custo: this.pratoEmEdicao.custo || 0,
+      margem: this.pratoEmEdicao.margem || '0%',
+      ingredientes: this.pratoEmEdicao.ingredientes || []
+    };
 
-    // CORREÇÃO: Chama a função adicionarPrato correta do CardapioService
-    if (this.modoEdicao) {
-      this.cardapioService.atualizarPrato(this.pratoEmEdicao.id, this.pratoEmEdicao);
+    if (this.modoEdicao && this.pratoEmEdicao.id) {
+      this.cardapioService.atualizarPrato(this.pratoEmEdicao.id, dadosParaSalvar)
+        .then(() => {
+          this.exibindoFormulario = false;
+          this.cdr.detectChanges();
+        })
+        .catch(err => console.error('Erro ao atualizar prato:', err));
     } else {
-      this.cardapioService.adicionarPrato(this.pratoEmEdicao);
+      this.cardapioService.adicionarPrato(dadosParaSalvar)
+        .then(() => {
+          this.exibindoFormulario = false;
+          this.cdr.detectChanges();
+        })
+        .catch(err => console.error('Erro ao adicionar prato:', err));
     }
-
-    this.exibindoFormulario = false;
   }
 
-  cancelarEdicao() {
-    this.exibindoFormulario = false;
+  deletarPrato(id: string) {
+    if (confirm('Deseja realmente excluir este prato do cardápio?')) {
+      this.cardapioService.deletarPrato(id)
+        .catch(err => console.error('Erro ao deletar prato:', err));
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.subCardapio) this.subCardapio.unsubscribe();
+    if (this.subEstoque) this.subEstoque.unsubscribe();
   }
 }
