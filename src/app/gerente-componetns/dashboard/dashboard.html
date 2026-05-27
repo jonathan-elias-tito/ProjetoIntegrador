@@ -1,16 +1,193 @@
-<div class="container">
-  <h1 class="title">📊 Informações Gerais</h1>
-  <div class="card-group">
+<div style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; padding: 10px; min-height: 100vh; width: 100%; box-sizing: border-box;">
 
-    <div class="card">
-      <h3 class="card-title">Itens no Estoque</h3>
-      <p class="card-value value-green">{{ listaEstoque.length }}</p>
+  <div style="margin-bottom: 30px; display: flex; justify-content: flex-start;">
+    <button (click)="toggleStatusRestaurante()"
+            [ngStyle]="{
+              'background-color': restauranteAberto ? '#00a86b' : '#e53e3e',
+              'color': 'white',
+              'border': 'none',
+              'padding': '14px 28px',
+              'border-radius': '12px',
+              'cursor': 'pointer',
+              'font-weight': '600',
+              'font-size': '1.1rem',
+              'display': 'flex',
+              'align-items': 'center',
+              'gap': '10px',
+              'box-shadow': '0 4px 6px rgba(0,0,0,0.05)'
+            }">
+      <span style="font-size: 1.2rem; display: inline-block; transform: translateY(-1px);">👁‍🗨</span>
+      {{ restauranteAberto ? 'Restaurante Aberto' : 'Restaurante Fechado' }}
+    </button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 32px; width: 100%;">
+
+    <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7; display: flex; flex-direction: column; justify-content: space-between; min-height: 170px;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <span style="color: #718096; font-size: 1.1rem; font-weight: 500; line-height: 1.3;">Faturamento<br>Hoje</span>
+          <span style="color: #38a169; font-weight: bold; font-size: 1.2rem;">$</span>
+        </div>
+        <div style="font-size: 2.3rem; font-weight: 600; color: #1a202c; margin-top: 15px; margin-bottom: 10px;">
+          R$ {{ faturamentoHoje | number:'1.2-2' }}
+        </div>
+      </div>
+      <div style="color: #38a169; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 4px;">
+        <span>↑</span> +12% vs ontem
+      </div>
     </div>
 
-    <div class="card">
-      <h3 class="card-title">Pratos no Cardápio</h3>
-      <p class="card-value value-orange">{{ listaPratos.length }}</p>
+    <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7; display: flex; flex-direction: column; justify-content: space-between; min-height: 170px;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <span style="color: #718096; font-size: 1.1rem; font-weight: 500; line-height: 1.3;">Custos<br>Totais</span>
+          <span style="color: #e53e3e; font-weight: bold; font-size: 1.2rem;">📉</span>
+        </div>
+        <div style="font-size: 2.3rem; font-weight: 600; color: #1a202c; margin-top: 15px; margin-bottom: 10px;">
+          R$ {{ custosTotais | number:'1.2-2' }}
+        </div>
+      </div>
+      <div style="color: #a0aec0; font-size: 0.95rem;">
+        Água, luz, pessoal, impostos
+      </div>
+    </div>
+
+    <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7; display: flex; flex-direction: column; justify-content: space-between; min-height: 170px;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <span style="color: #718096; font-size: 1.1rem; font-weight: 500; line-height: 1.3;">Lucro<br>Líquido</span>
+          <span style="color: #38a169; font-weight: bold; font-size: 1.2rem;">$</span>
+        </div>
+        <div style="font-size: 2.3rem; font-weight: 600; color: #1a202c; margin-top: 15px; margin-bottom: 10px;">
+          R$ {{ lucroLiquido | number:'1.2-2' }}
+        </div>
+      </div>
+      <div style="color: #38a169; font-size: 0.95rem; font-weight: 600;">
+        {{ margemLucro | number:'1.1-1' }}% margem
+      </div>
+    </div>
+
+    <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7; display: flex; flex-direction: column; justify-content: space-between; min-height: 170px;">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <span style="color: #718096; font-size: 1.1rem; font-weight: 500; line-height: 1.3;">Pedidos<br>Hoje</span>
+          <span style="color: #3182ce; font-weight: bold; font-size: 1.2rem;">👜</span>
+        </div>
+        <div style="font-size: 2.3rem; font-weight: 600; color: #1a202c; margin-top: 15px; margin-bottom: 10px;">
+          {{ pedidosHoje }}
+        </div>
+      </div>
+      <div style="color: #718096; font-size: 0.95rem;">
+        Ticket médio: R$ {{ ticketMedio | number:'1.2-2' }}
+      </div>
     </div>
 
   </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px; margin-bottom: 32px; width: 100%;">
+
+    <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7;">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+        <span style="color: #38a169; font-size: 1.3rem;">📈</span>
+        <h3 style="margin: 0; font-size: 1.3rem; font-weight: 600; color: #1a202c;">Pratos Mais Vendidos</h3>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div *ngFor="let prato of pratosMaisVendidos; let idx = index"
+             style="background-color: #f0fdf4; border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e6f4ea;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <span style="background-color: #00a86b; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+              {{ idx + 1 }}
+            </span>
+            <div>
+              <div style="font-weight: 600; color: #2d3748; font-size: 1.05rem;">{{ prato.nome }}</div>
+              <div style="color: #718096; font-size: 0.85rem; margin-top: 2px;">{{ prato.vendas }} vendidos</div>
+            </div>
+          </div>
+          <strong style="color: #00a86b; font-size: 1.1rem;">R$ {{ prato.faturamento | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7;">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+        <span style="color: #e53e3e; font-size: 1.3rem;">📉</span>
+        <h3 style="margin: 0; font-size: 1.3rem; font-weight: 600; color: #1a202c;">Pratos Menos Vendidos</h3>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div *ngFor="let prato of pratosMenosVendidos; let idx = index"
+             style="background-color: #fff5f5; border-radius: 12px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #ffebeb;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <span style="background-color: #e53e3e; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem;">
+              {{ idx + 4 }}
+            </span>
+            <div>
+              <div style="font-weight: 600; color: #2d3748; font-size: 1.05rem;">{{ prato.nome }}</div>
+              <div style="color: #718096; font-size: 0.85rem; margin-top: 2px;">{{ prato.vendas }} vendidos</div>
+            </div>
+          </div>
+          <strong style="color: #e53e3e; font-size: 1.1rem;">R$ {{ prato.faturamento | number:'1.2-2' }}</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="background: white; border-radius: 16px; padding: 28px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7; margin-bottom: 32px; width: 100%;">
+    <h3 style="margin: 0 0 35px 0; font-size: 1.4rem; font-weight: 600; color: #1a202c;">Análise de Performance dos Pratos</h3>
+
+    <div style="display: flex; height: 260px; position: relative; margin-bottom: 60px; padding-left: 50px; border-bottom: 2px solid #cbd5e0;">
+
+      <div style="position: absolute; left: 50px; right: 0; top: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; z-index: 1;">
+        <div style="border-top: 1px dashed #e2e8f0; width: 100%; height: 0;"></div>
+        <div style="border-top: 1px dashed #e2e8f0; width: 100%; height: 0;"></div>
+        <div style="border-top: 1px dashed #e2e8f0; width: 100%; height: 0;"></div>
+        <div style="border-top: 1px dashed #e2e8f0; width: 100%; height: 0;"></div>
+        <div style="border-top: 1px dashed #e2e8f0; width: 100%; height: 0;"></div>
+      </div>
+
+      <div style="position: absolute; left: 0; top: -8px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-align: right; width: 35px; color: #718096; font-size: 0.9rem;">
+        <span>60</span>
+        <span>45</span>
+        <span>30</span>
+        <span>15</span>
+        <span>0</span>
+      </div>
+
+      <div style="display: flex; justify-content: space-around; width: 100%; height: 100%; align-items: flex-end; z-index: 2; position: relative;">
+        <div *ngFor="let prato of pratosPerformance" style="display: flex; flex-direction: column; align-items: center; width: 12%; height: 100%; justify-content: flex-end; position: relative;">
+
+          <div [ngStyle]="{
+                 'height': (prato.vendas / maxVendasGrafico * 100) + '%',
+                 'background-color': prato.cor
+               }"
+               style="width: 100%; border-radius: 8px 8px 0 0; transition: height 0.5s ease-in-out; min-height: 4px; box-shadow: inset 0 2px 4px rgba(255,255,255,0.15);">
+          </div>
+
+          <div style="position: absolute; top: 105%; transform: rotate(-35deg); transform-origin: top left; white-space: nowrap; font-size: 0.9rem; color: #4a5568; font-weight: 500; text-align: left; left: 20%;">
+            {{ prato.nome }}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="background: white; border-radius: 16px; padding: 28px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); border: 1px solid #edf2f7; width: 100%;">
+    <h3 style="margin: 0 0 20px 0; font-size: 1.4rem; font-weight: 600; color: #1a202c;">Custos Detalhados - Hoje</h3>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; width: 100%;">
+      <div *ngFor="let custo of custosDetalhados"
+           [ngStyle]="{ 'background-color': custo.corFundo }"
+           style="border-radius: 14px; padding: 20px; border: 1px solid rgba(0,0,0,0.02); display: flex; flex-direction: column; gap: 8px;">
+        <span style="color: #718096; font-size: 0.95rem; font-weight: 500;">{{ custo.nome }}</span>
+        <strong [ngStyle]="{ 'color': custo.corTexto }" style="font-size: 1.6rem; font-weight: 600;">
+          R$ {{ custo.valor | number:'1.2-2' }}
+        </strong>
+      </div>
+    </div>
+  </div>
+
 </div>

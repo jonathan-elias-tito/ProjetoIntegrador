@@ -1,46 +1,56 @@
-import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { EstoqueService } from '../../services/estoque';
-import { CardapioService } from '../../services/cardapio';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './dashboard.html'
+  templateUrl: './dashboard.html',
+  styles: [] // Remove o erro do arquivo de CSS que não existe
 })
-export class DashboardComponent implements OnInit, OnDestroy {
-  private estoqueService = inject(EstoqueService);
-  private cardapioService = inject(CardapioService);
-  private cdr = inject(ChangeDetectorRef);
+export class DashboardComponent implements OnInit {
 
-  listaEstoque: any[] = [];
-  listaPratos: any[] = [];
+  // Controle de funcionamento
+  restauranteAberto: boolean = false;
 
-  private subEstoque!: Subscription;
-  private subCardapio!: Subscription;
+  // Variáveis financeiras exigidas pelo seu HTML
+  faturamentoHoje: number = 1250.00;
+  custosTotais: number = 450.00;
+  lucroLiquido: number = 800.00;
+  margemLucro: number = 64.0;
+  pedidosHoje: number = 42;
+  ticketMedio: number = 29.76;
 
-  ngOnInit() {
-    this.subEstoque = this.estoqueService.getInsumos().subscribe({
-      next: (dados) => {
-        this.listaEstoque = dados;
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error('Erro estoque dashboard:', err)
-    });
+  // Listas de pratos e gráficos exigidas pelo seu HTML
+  pratosMaisVendidos: any[] = [
+    { nome: 'X-Burger Prime', vendas: 18 },
+    { nome: 'Batata Rústica', vendas: 14 }
+  ];
 
-    this.subCardapio = this.cardapioService.getPratos().subscribe({
-      next: (pratos) => {
-        this.listaPratos = pratos;
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error('Erro cardapio dashboard:', err)
-    });
-  }
+  pratosMenosVendidos: any[] = [
+    { nome: 'Suco Natural Limão', vendas: 2 },
+    { nome: 'Salada Simples', vendas: 1 }
+  ];
 
-  ngOnDestroy() {
-    if (this.subEstoque) this.subEstoque.unsubscribe();
-    if (this.subCardapio) this.subCardapio.unsubscribe();
+  pratosPerformance: any[] = [
+    { nome: 'Dom', vendas: 20 },
+    { nome: 'Seg', vendas: 35 },
+    { nome: 'Ter', vendas: 42 }
+  ];
+
+  maxVendasGrafico: number = 50;
+
+  custosDetalhados: any[] = [
+    { categoria: 'Ingredientes', valor: 300.00 },
+    { categoria: 'Embalagens', valor: 150.00 }
+  ];
+
+  constructor() { }
+
+  ngOnInit(): void { }
+
+  // Função do botão de alternar status
+  toggleStatusRestaurante(): void {
+    this.restauranteAberto = !this.restauranteAberto;
   }
 }
