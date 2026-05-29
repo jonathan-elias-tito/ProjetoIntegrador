@@ -1,0 +1,81 @@
+<div class="p-6 bg-stone-900 min-h-screen text-white">
+
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-white">Entregadores - Visualização</h1>
+    <p class="text-stone-400 text-sm">Acompanhe o status das entregas</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+    <div class="bg-amber-500/10 border border-amber-500/30 p-5 rounded-xl flex justify-between items-start">
+      <div>
+        <div class="flex items-center gap-2 text-amber-500 font-semibold text-sm mb-2">
+          <span>📦</span> Aguardando entregador
+        </div>
+        <div class="text-4xl font-bold text-amber-500">{{ qtdAguardando }}</div>
+      </div>
+    </div>
+
+    <div class="bg-blue-500/10 border border-blue-500/30 p-5 rounded-xl flex justify-between items-start">
+      <div>
+        <div class="flex items-center gap-2 text-blue-400 font-semibold text-sm mb-2">
+          <span>🚚</span> Em entrega
+        </div>
+        <div class="text-4xl font-bold text-blue-400">{{ qtdEmEntrega }}</div>
+      </div>
+    </div>
+
+    <div class="bg-emerald-500/10 border border-emerald-500/30 p-5 rounded-xl flex justify-between items-start">
+      <div>
+        <div class="flex items-center gap-2 text-emerald-400 font-semibold text-sm mb-2">
+          <span>✅</span> Entregues
+        </div>
+        <div class="text-4xl font-bold text-emerald-400">{{ qtdEntregues }}</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Aguardando Entregador</h2>
+
+    <div class="text-stone-500 py-4" *ngIf="pedidosAguardando.length === 0">
+      Nenhum pedido aguardando retirada.
+    </div>
+
+    <div class="grid grid-cols-1 gap-4" *ngIf="pedidosAguardando.length > 0">
+      <div *ngFor="let p of pedidosAguardando" class="bg-amber-500/5 border border-amber-500/20 rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">Pedido #{{ p['id']?.substring(0,5) }}</h3>
+          <p class="text-stone-300 font-medium text-sm mt-1">{{ p['nomeCliente'] || p['cliente'] || 'João Silva' }}</p>
+          <p class="text-stone-400 text-xs mt-2">{{ p['endereco'] || 'Rua das Flores, 123 - Centro - São Paulo/SP' }}</p>
+        </div>
+        <button (click)="biparQRCodeFalso(p.id)" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors shadow-md">
+          📷 Bipar QR Code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Em Rota de Entrega</h2>
+
+    <div class="text-stone-500 py-4" *ngIf="pedidosEmEntrega.length === 0">
+      Nenhum entregador na rua no momento.
+    </div>
+
+    <div class="grid grid-cols-1 gap-4" *ngIf="pedidosEmEntrega.length > 0">
+      <div *ngFor="let p of pedidosEmEntrega" class="bg-blue-500/5 border border-blue-500/20 rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">Pedido #{{ p['id']?.substring(0,5) }}</h3>
+          <p class="text-stone-300 font-medium text-sm mt-1">{{ p['nomeCliente'] || p['cliente'] || 'João Silva' }}</p>
+          <p class="text-stone-400 text-xs mt-2">{{ p['endereco'] || 'Rua das Flores, 123 - Centro - São Paulo/SP' }}</p>
+        </div>
+        <button (click)="finalizarEntrega(p.id)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2.5 rounded-lg transition-colors shadow-md">
+          🏁 Finalizar Entrega
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

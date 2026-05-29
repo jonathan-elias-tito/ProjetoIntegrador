@@ -1,29 +1,77 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-entregadores',
   standalone: true,
-  template: `
-    <div class="container">
-      <h1 class="title">🚚 Status dos Entregadores</h1>
-      <p class="subtitle">Acompanhamento de entregas externas.</p>
-      <div class="driver-card">
-        <div>
-          <h3>Carlos Motoboy</h3>
-          <p>Rota: Centro</p>
-        </div>
-        <span class="status-badge">● Em Rota</span>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .container { padding: 20px; font-family: sans-serif; }
-    .title { color: #333; margin: 0 0 5px 0; }
-    .subtitle { color: #666; margin: 0; }
-    .driver-card { background: white; padding: 15px; border-radius: 8px; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
-    .driver-card h3 { margin: 0; color: #333; }
-    .driver-card p { margin: 5px 0 0 0; color: #888; font-size: 0.9em; }
-    .status-badge { color: #00a86b; font-weight: bold; }
-  `]
+  imports: [CommonModule],
+  templateUrl: './entregadores.html',
+  styles: []
 })
-export class EntregadoresComponent {}
+export class EntregadoresComponent implements OnInit, OnDestroy {
+
+  pedidosAguardando: any[] = [];
+  pedidosEmEntrega: any[] = [];
+  pedidosEntregues: any[] = [];
+
+  qtdAguardando: number = 0;
+  qtdEmEntrega: number = 0;
+  qtdEntregues: number = 0;
+
+  private unsubPedidos: any;
+
+  constructor(
+    private firestore: Firestore,
+    private cdr: ChangeDetectorRef
+  ) { }
+
+  ngOnInit(): void {
+    this.ouvirPedidosNoFirestore();
+  }
+
+  ngOnDestroy(): void {
+    if (this.unsubPedidos) this.unsubPedidos();
+  }
+
+  ouvirPedidosNoFirestore(): void {
+    const pedidosRef = collection(this.firestore, 'pedidos');
+
+    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
+      const todosPedidos: any[] = [];
+
+      snapshot.forEach(docSnap => {
+        const item = docSnap.data() as Record<string, any>;
+        todosPedidos.push({ id: docSnap.id, ...item });
+      });
+
+      this.pedidosAguardando = todosPedidos.filter(p => p['status'] === 'pronto' || !p['status']);
+      this.pedidosEmEntrega = todosPedidos.filter(p => p['status'] === 'em_rota');
+      this.pedidosEntregues = todosPedidos.filter(p => p['status'] === 'entregue');
+
+      this.qtdAguardando = this.pedidosAguardando.length;
+      this.qtdEmEntrega = this.pedidosEmEntrega.length;
+      this.qtdEntregues = this.pedidosEntregues.length;
+
+      this.cdr.detectChanges();
+    }, (err) => console.error('Erro ao ler pedidos para entrega:', err));
+  }
+
+  biparQRCodeFalso(pedidoId: string): void {
+    alert('Simulando leitura de QR Code... 📸 [BIP!] Entrega iniciada com sucesso!');
+
+    const pedidoDocRef = doc(this.firestore, 'pedidos', pedidoId);
+    updateDoc(pedidoDocRef, { status: 'em_rota' })
+      .then(() => console.log('Pedido em rota de entrega!'))
+      .catch(err => console.error('Erro ao iniciar entrega:', err));
+  }
+
+  finalizarEntrega(pedidoId: string): void {
+    const pedidoDocRef = doc(this.firestore, 'pedidos', pedidoId);
+    updateDoc(pedidoDocRef, { status: 'entregue' })
+      .then(() => {
+        alert('Entrega concluída com sucesso! 🎉');
+      })
+      .catch(err => console.error('Erro ao finalizar entrega:', err));
+  }
+}
