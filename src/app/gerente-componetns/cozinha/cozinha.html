@@ -1,0 +1,74 @@
+<div>
+  <div>
+    <h1>Cozinha - Visualização</h1>
+    <p>Acompanhe o status dos pedidos na cozinha</p>
+  </div>
+
+  <div style="display: flex; gap: 20px; margin-bottom: 30px;">
+    <div>
+      <h3>Aguardando</h3>
+      <h2>{{ qtdAguardando }}</h2>
+    </div>
+    <div>
+      <h3>Em preparação</h3>
+      <h2>{{ qtdPreparando }}</h2>
+    </div>
+    <div>
+      <h3>Prontos</h3>
+      <h2>{{ qtdProntos }}</h2>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 40px;">
+    <h2>Pedidos Aguardando Início</h2>
+    <p *ngIf="pedidosAguardando.length === 0">Nenhum pedido aguardando na fila.</p>
+
+    <div *ngFor="let p of pedidosAguardando" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+      <div>
+        <strong>Pedido #{{ p['id']?.substring(0,5) }}</strong> - <span>{{ p['cliente'] || 'Cliente' }}</span>
+      </div>
+
+      <div style="margin: 10px 0;">
+        <ul>
+          <li *ngFor="let item of p['itens']">
+            {{ item['nome'] }} x{{ item['quantidade'] }}
+          </li>
+          <li *ngIf="!p['itens']">
+            {{ p['prato'] || 'Filé Mignon Grelhado' }} x{{ p['qtd'] || 1 }}
+          </li>
+        </ul>
+      </div>
+
+      <button (click)="iniciarPreparacao(p.id)">
+        👨‍🍳 Começar a Preparar
+      </button>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 40px;">
+    <h2>Pedidos Em Preparação</h2>
+    <p *ngIf="pedidosPreparando.length === 0">Nenhum pedido sendo preparado agora.</p>
+
+    <div *ngFor="let p of pedidosPreparando" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+      <div>
+        <strong>Pedido #{{ p['id']?.substring(0,5) }}</strong> - <span>{{ p['cliente'] || 'Cliente' }}</span>
+      </div>
+
+      <div style="margin: 10px 0;">
+        <ul>
+          <li *ngFor="let item of p['itens']">
+            {{ item['nome'] }} x{{ item['quantidade'] }}
+          </li>
+          <li *ngIf="!p['itens']">
+            {{ p['prato'] || 'Filé Mignon Grelhado' }} x{{ p['qtd'] || 1 }}
+          </li>
+        </ul>
+      </div>
+
+      <button (click)="finalizarPreparacao(p.id)">
+        ✅ Deixar Pronto para Entrega
+      </button>
+    </div>
+  </div>
+
+</div>

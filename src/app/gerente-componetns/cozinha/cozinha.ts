@@ -1,25 +1,73 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-cozinha',
   standalone: true,
-  template: `
-    <div class="container">
-      <h1 class="title">🍳 Painel da Cozinha</h1>
-      <p class="subtitle">Fila de preparo dos pratos em tempo real.</p>
-      <div class="order-card">
-        <span class="badge">PREPARANDO</span>
-        <h4>Pedido #4022 - 1x Hambúrguer Artesanal</h4>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .container { padding: 20px; font-family: sans-serif; }
-    .title { color: #333; margin: 0 0 5px 0; }
-    .subtitle { color: #666; margin: 0; }
-    .order-card { border-left: 4px solid #ff9f43; background: #fffcf8; padding: 15px; margin-top: 20px; border-radius: 0 8px 8px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    .badge { background: #ff9f43; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; }
-    .order-card h4 { margin: 10px 0 0 0; color: #333; }
-  `]
+  imports: [CommonModule],
+  templateUrl: './cozinha.html',
+  styles: []
 })
-export class CozinhaComponent {}
+export class CozinhaComponent implements OnInit, OnDestroy {
+
+  pedidosAguardando: any[] = [];
+  pedidosPreparando: any[] = [];
+  pedidosProntos: any[] = [];
+
+  qtdAguardando: number = 0;
+  qtdPreparando: number = 0;
+  qtdProntos: number = 0;
+
+  private unsubCozinha: any;
+
+  constructor(
+    private firestore: Firestore,
+    private cdr: ChangeDetectorRef
+  ) { }
+
+  ngOnInit(): void {
+    this.ouvirPedidosDaCozinha();
+  }
+
+  ngOnDestroy(): void {
+    if (this.unsubCozinha) this.unsubCozinha();
+  }
+
+  ouvirPedidosDaCozinha(): void {
+    const pedidosRef = collection(this.firestore, 'pedidos');
+
+    this.unsubCozinha = onSnapshot(pedidosRef, (snapshot) => {
+      const todosPedidos: any[] = [];
+
+      snapshot.forEach(docSnap => {
+        const item = docSnap.data() as Record<string, any>;
+        todosPedidos.push({ id: docSnap.id, ...item });
+      });
+
+      this.pedidosAguardando = todosPedidos.filter(p => p['status'] === 'aguardando' || !p['status']);
+      this.pedidosPreparando = todosPedidos.filter(p => p['status'] === 'preparando');
+      this.pedidosProntos = todosPedidos.filter(p => p['status'] === 'pronto');
+
+      this.qtdAguardando = this.pedidosAguardando.length;
+      this.qtdPreparando = this.pedidosPreparando.length;
+      this.qtdProntos = this.pedidosProntos.length;
+
+      this.cdr.detectChanges();
+    }, (err) => console.error('Erro ao escutar pedidos na cozinha:', err));
+  }
+
+  iniciarPreparacao(pedidoId: string): void {
+    const pedidoDocRef = doc(this.firestore, 'pedidos', pedidoId);
+    updateDoc(pedidoDocRef, { status: 'preparando' })
+      .then(() => console.log('Pedido avançou para: Em preparação'))
+      .catch(err => console.error('Erro ao atualizar para preparando:', err));
+  }
+
+  finalizarPreparacao(pedidoId: string): void {
+    const pedidoDocRef = doc(this.firestore, 'pedidos', pedidoId);
+    updateDoc(pedidoDocRef, { status: 'pronto' })
+      .then(() => console.log('Pedido pronto! Enviado para os entregadores.'))
+      .catch(err => console.error('Erro ao atualizar para pronto:', err));
+  }
+}
