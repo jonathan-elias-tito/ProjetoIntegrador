@@ -1,0 +1,34 @@
+<div>
+  <div style="margin-bottom: 25px;">
+    <h1 style="font-size: 2.2rem; margin-bottom: 5px; color: #111;">Cardápio</h1>
+    <p style="color: #666; margin-top: 0;">Escolha seus pratos favoritos</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;">
+
+    <div *ngFor="let prato of pratos" style="background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
+
+      <img [src]="prato.imagem" alt="{{ prato.nome }}" style="width: 100%; height: 180px; object-fit: cover;">
+
+      <div style="padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h3 style="margin: 0 0 10px 0; font-size: 1.3rem; color: #222;">{{ prato.nome }}</h3>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px;">
+            <span *ngFor="let ing of prato.ingredientes" style="background-color: #f0f0f0; color: #555; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem;">
+              {{ ing }}
+            </span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+          <strong style="font-size: 1.4rem; color: #00875a;">{{ prato.preco | currency:'BRL' }}</strong>
+          <button (click)="adicionarAoCarrinho(prato)" style="background-color: #00875a; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+            + Adicionar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

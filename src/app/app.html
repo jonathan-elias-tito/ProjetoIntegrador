@@ -1,49 +1,69 @@
-<div style="display: flex; height: 100vh; font-family: sans-serif; background: #f8f9fa; margin: 0;">
+<div style="display: flex; min-height: 100vh; font-family: sans-serif; margin: 0; padding: 0;">
 
-  <div style="width: 250px; background: #111; color: white; padding: 20px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box;">
-    <div>
-      <h2 style="margin: 0; font-size: 1.5em; display: flex; align-items: center; gap: 10px;">
-        🍽️ RestauranteApp
-      </h2>
-      <small style="color: #888; display: block; margin-top: 5px;">Painel do Dono</small>
-    </div>
-
-    <nav style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
-
-      <a routerLink="/dashboard" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: white; text-decoration: none; padding: 12px; border-radius: 8px; transition: 0.2s;" [style.background]="'#00a86b'">
-        📊 Informações Gerais
-      </a>
-
-      <a routerLink="/estoque" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
-        📦 Estoque
-      </a>
-
-      <a routerLink="/cardapio" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
-        ✂️ Cardápio
-      </a>
-
-      <a routerLink="/clientes"
-         routerLinkActive="active"
-         #rlaClientes="routerLinkActive"
-         [style.background]="rlaClientes.isActive ? '#00a86b' : 'transparent'"
-         [style.color]="rlaClientes.isActive ? '#fff' : '#aaa'"
-         (mouseenter)="$event.target.style.background='#00a86b'; $event.target.style.color='#fff'"
-         (mouseleave)="rlaClientes.isActive ? $event.target.style.background='#00a86b' : $event.target.style.background='transparent'; rlaClientes.isActive ? $event.target.style.color='#fff' : $event.target.style.color='#aaa'"
-         style="display: flex; align-items: center; gap: 10px; text-decoration: none; padding: 12px; border-radius: 8px; transition: 0.2s; cursor: pointer !important;">
-        <span [style.color]="rlaClientes.isActive ? '#fff' : '#aaa'">👥</span> Clientes
-      </a>
-
-      <a routerLink="/cozinha" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
-        🍳 Cozinha
-      </a>
-
-      <a routerLink="/entregadores" routerLinkActive="active" style="display: flex; align-items: center; gap: 10px; color: #aaa; text-decoration: none; padding: 12px; border-radius: 8px;">
-        🚚 Entregadores
-      </a>
-    </nav>
+  <div *ngIf="!router.url.includes('/cliente') && router.url !== '/'" style="width: 250px; background-color: #1a1a1a; color: white; padding: 20px; box-sizing: border-box;">
+    <h2 style="font-size: 1.5rem; margin-bottom: 5px;">RestauranteApp</h2>
+    <p style="color: #888; font-size: 0.8rem; margin-top: 0;">Painel do Dono</p>
+    <hr style="border-color: #333; margin: 20px 0;">
+    <ul style="list-style: none; padding: 0; margin: 0;">
+      <li style="margin-bottom: 15px;"><a routerLink="/dashboard" style="color: white; text-decoration: none; display: block;">📊 Informações Gerais</a></li>
+      <li style="margin-bottom: 15px;"><a routerLink="/estoque" style="color: white; text-decoration: none; display: block;">📦 Estoque</a></li>
+      <li style="margin-bottom: 15px;"><a routerLink="/cardapio" style="color: white; text-decoration: none; display: block;">🛠️ Cardápio</a></li>
+      <li style="margin-bottom: 15px;"><a routerLink="/clientes" style="color: white; text-decoration: none; display: block;">👥 Clientes</a></li>
+      <li style="margin-bottom: 15px;"><a routerLink="/cozinha" style="color: white; text-decoration: none; display: block;">🍳 Cozinha</a></li>
+      <li style="margin-bottom: 15px;"><a routerLink="/entregadores" style="color: white; text-decoration: none; display: block;">🛵 Entregadores</a></li>
+      <li style="margin-top: 40px;"><a routerLink="/" style="color: #ff3b30; text-decoration: none; display: block; font-weight: bold;">⬅️ Sair</a></li>
+    </ul>
   </div>
 
-  <div style="flex: 1; padding: 40px; overflow-y: auto; box-sizing: border-box;">
+  <div *ngIf="router.url.includes('/cliente')" style="width: 260px; background-color: #131313; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+
+    <div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+        <span style="font-size: 1.6rem;">🍽️</span>
+        <h2 style="font-size: 1.6rem; margin: 0; font-weight: bold; color: white;">RestauranteApp</h2>
+      </div>
+      <p style="color: #666; font-size: 0.9rem; margin-top: 0; margin-bottom: 25px;">Área do Cliente</p>
+
+      <hr style="border: 0; border-top: 1px solid #222; margin-bottom: 25px;">
+
+      <ul style="list-style: none; padding: 0; margin: 0;">
+
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/cliente/cardapio"
+             [style.background-color]="router.url.includes('/cliente/cardapio') ? '#00875a' : 'transparent'"
+             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem; transition: background 0.2s;">
+            <span style="font-size: 1.2rem;">🍴</span> Cardápio
+          </a>
+        </li>
+
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/cliente/carrinho"
+             [style.background-color]="router.url.includes('/cliente/carrinho') ? '#00875a' : 'transparent'"
+             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem; transition: background 0.2s;">
+            <span style="font-size: 1.2rem;">🛒</span> Carrinho
+          </a>
+        </li>
+
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/cliente/pedidos"
+             [style.background-color]="router.url.includes('/cliente/pedidos') ? '#00875a' : 'transparent'"
+             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem; transition: background 0.2s;">
+            <span style="font-size: 1.2rem;">📋</span> Pedidos
+          </a>
+        </li>
+
+      </ul>
+    </div>
+
+    <div>
+      <a routerLink="/" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">
+        <span>⬅️</span> Sair
+      </a>
+    </div>
+
+  </div>
+
+  <div style="flex: 1; padding: 40px; background-color: #fafafa; min-height: 100vh; box-sizing: border-box; overflow-y: auto;">
     <router-outlet></router-outlet>
   </div>
 

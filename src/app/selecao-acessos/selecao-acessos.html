@@ -1,0 +1,38 @@
+<div style="text-align: center; font-family: sans-serif; padding: 40px;">
+
+  <div style="margin-bottom: 40px;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 5px;">🍽️ RestauranteApp</h1>
+    <p style="color: #666; margin: 0;">Sistema de Gestão e Pedidos</p>
+  </div>
+
+  <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-bottom: 40px;">
+
+    <div (click)="navegarPara('dono')" style="cursor: pointer; border: 1px solid #ccc; padding: 30px; width: 200px; border-radius: 16px;">
+      <div style="width: 50px; height: 50px; background-color: #fff; border-radius: 50%; margin: 0 auto 15px auto;"></div>
+      <h2>Dono</h2>
+      <p style="font-size: 0.9rem;">Acesse o painel de gestão</p>
+    </div>
+
+    <div (click)="navegarPara('cliente')" style="cursor: pointer; border: 1px solid #ccc; padding: 30px; width: 200px; border-radius: 16px;">
+      <div style="width: 50px; height: 50px; background-color: #fff; border-radius: 50%; margin: 0 auto 15px auto;"></div>
+      <h2>Cliente</h2>
+      <p style="font-size: 0.9rem;">Faça seu pedido</p>
+    </div>
+
+    <div (click)="navegarPara('cozinha')" style="cursor: pointer; border: 1px solid #ccc; padding: 30px; width: 200px; border-radius: 16px;">
+      <div style="width: 50px; height: 50px; background-color: #fff; border-radius: 50%; margin: 0 auto 15px auto;"></div>
+      <h2>Cozinha</h2>
+      <p style="font-size: 0.9rem;">Gerencie preparações</p>
+    </div>
+
+    <div (click)="navegarPara('entregador')" style="cursor: pointer; border: 1px solid #ccc; padding: 30px; width: 200px; border-radius: 16px;">
+      <div style="width: 50px; height: 50px; background-color: #fff; border-radius: 50%; margin: 0 auto 15px auto;"></div>
+      <h2>Entregador</h2>
+      <p style="font-size: 0.9rem;">Aceite entregas</p>
+    </div>
+
+  </div>
+
+  <p style="color: #888; font-size: 0.9rem;">Clique em uma das opções acima para acessar o sistema</p>
+
+</div>
