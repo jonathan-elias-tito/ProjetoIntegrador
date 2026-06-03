@@ -1,44 +1,84 @@
-<div>
-  <div>
-    <h1>Meu Carrinho</h1>
-    <p>Confira os itens selecionados antes de fechar o pedido</p>
+<div style="font-family: sans-serif; max-width: 850px; margin: 0 auto; padding: 20px;">
+
+  <h1 style="font-size: 2rem; font-weight: bold; margin-bottom: 25px;">Finalizar Pedido</h1>
+
+  <div style="background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 25px; border: 1px solid #eee;">
+    <h3 style="font-size: 1.2rem; font-weight: bold; margin-top: 0; margin-bottom: 15px;">Identificação do Cliente</h3>
+    <div>
+      <label style="display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 6px;">Nome Completo *</label>
+      <input type="text" [(ngModel)]="nomeCliente" placeholder="Digite o nome para o preparo do prato" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1rem; background: #fafafa;">
+    </div>
   </div>
 
-  <div *ngIf="itensCarrinho.length === 0" style="margin-top: 30px;">
-    <h3>Seu carrinho está vazio no momento.</h3>
-    <p>Volte ao cardápio para escolher seus pratos favoritos.</p>
-  </div>
+  <div style="background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 25px; border: 1px solid #eee;">
+    <h3 style="font-size: 1.2rem; font-weight: bold; margin-top: 0; margin-bottom: 20px;">Forma de Recebimento</h3>
 
-  <div *ngIf="itensCarrinho.length > 0" style="margin-top: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+      <button type="button" (click)="alterarTipoEntrega('Entrega')"
+              [style.background-color]="tipoEntrega === 'Entrega' ? '#f1fbf7' : 'white'"
+              [style.border-color]="tipoEntrega === 'Entrega' ? '#00875a' : '#e2e8f0'"
+              style="padding: 18px; border-radius: 12px; border: 2px solid; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <span style="font-size: 1.4rem;">📍</span>
+        <span style="font-weight: bold; font-size: 0.95rem;">Entrega</span>
+      </button>
 
-    <div *ngFor="let item of itensCarrinho" style="border-bottom: 1px solid #ddd; padding: 15px 0; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <h4 style="margin: 0 0 5px 0;">{{ item.nome }}</h4>
-        <span style="color: #666; font-size: 0.9rem;">
-          {{ item.quantidade }}x de {{ item.preco | currency:'BRL' }}
-        </span>
-      </div>
+      <button type="button" (click)="alterarTipoEntrega('Retirada no Local')"
+              [style.background-color]="tipoEntrega === 'Retirada no Local' ? '#f1fbf7' : 'white'"
+              [style.border-color]="tipoEntrega === 'Retirada no Local' ? '#00875a' : '#e2e8f0'"
+              style="padding: 18px; border-radius: 12px; border: 2px solid; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <span style="font-size: 1.4rem;">🏪</span>
+        <span style="font-weight: bold; font-size: 0.95rem;">Retirar no Local</span>
+      </button>
 
-      <div style="display: flex; align-items: center; gap: 15px;">
-        <strong style="color: #333;">
-          {{ (item.preco * item.quantidade) | currency:'BRL' }}
-        </strong>
-        <button (click)="removerItem(item.id)" style="background-color: #ff3b30; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
-          ❌ Remover
-        </button>
-      </div>
-    </div>
-
-    <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center; background-color: #f9f9f9; padding: 20px; border-radius: 8px;">
-      <span style="font-size: 1.2rem; font-weight: bold;">Valor Total:</span>
-      <strong style="font-size: 1.5rem; color: #2e7d32;">{{ valorTotal | currency:'BRL' }}</strong>
-    </div>
-
-    <div style="margin-top: 30px; text-align: right;">
-      <button (click)="enviarPedidoAoFirestore()" style="background-color: #00875a; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer;">
-        🚀 Enviar Pedido para a Cozinha
+      <button type="button" (click)="alterarTipoEntrega('Comer no Local')"
+              [style.background-color]="tipoEntrega === 'Comer no Local' ? '#f1fbf7' : 'white'"
+              [style.border-color]="tipoEntrega === 'Comer no Local' ? '#00875a' : '#e2e8f0'"
+              style="padding: 18px; border-radius: 12px; border: 2px solid; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <span style="font-size: 1.4rem;">🍽️</span>
+        <span style="font-weight: bold; font-size: 0.95rem;">Comer no Local</span>
       </button>
     </div>
-
   </div>
+
+  <div *ngIf="tipoEntrega === 'Entrega'" style="background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 25px; border: 1px solid #eee;">
+    <h3 style="font-size: 1.2rem; font-weight: bold; margin-top: 0; margin-bottom: 20px;">Endereço de Entrega</h3>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 15px;">
+        <div>
+          <label style="display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 6px;">Rua *</label>
+          <input type="text" [(ngModel)]="formEndereco.rua" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1rem; background: #fafafa;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 6px;">Número *</label>
+          <input type="text" [(ngModel)]="formEndereco.numero" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1rem; background: #fafafa;">
+        </div>
+      </div>
+      <div>
+        <label style="display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 6px;">Bairro *</label>
+        <input type="text" [(ngModel)]="formEndereco.bairro" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1rem; background: #fafafa;">
+      </div>
+    </div>
+  </div>
+
+  <div style="background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #eee;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <h4 style="margin: 0; font-size: 1.1rem; color: #333;">Produtos no Carrinho:</h4>
+      <button *ngIf="itensCarrinho.length > 0" (click)="limparCarrinhoCompleto()" style="background: none; border: none; color: #dc3545; cursor: pointer; font-size: 0.9rem; font-weight: bold;">🗑️ Limpar Carrinho</button>
+    </div>
+
+    <div *ngFor="let item of itensCarrinho" style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f6f6f6;">
+      <span><strong>{{ item.quantidade }}x</strong> {{ item.nome }}</span>
+      <strong>{{ (item.preco * item.quantidade) | currency:'BRL' }}</strong>
+    </div>
+
+    <div *ngIf="itensCarrinho.length === 0" style="color: #888; text-align: center; padding: 15px 0;">
+      Carrinho vazio. Volte à aba do cardápio!
+    </div>
+  </div>
+
+  <button (click)="enviarPedidoAoFirestore()"
+          [disabled]="itensCarrinho.length === 0"
+          style="width: 100%; background-color: #00875a; color: white; border: none; padding: 18px; border-radius: 12px; font-size: 1.2rem; font-weight: bold; cursor: pointer;">
+    Finalizar Pedido - {{ calcularTotalCarrinho() | currency:'BRL' }}
+  </button>
 </div>

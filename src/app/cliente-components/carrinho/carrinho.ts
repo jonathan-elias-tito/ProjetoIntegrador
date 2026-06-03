@@ -1,81 +1,104 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Firestore, collection, addDoc } from '@angular/fire/firestore';
-import { CarrinhoService } from '../../services/carrinho';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-cliente-carrinho',
   standalone: true,
-  imports: [CommonModule],
-  templateUrl: './carrinho.html',
-  styles: []
+  imports: [CommonModule, FormsModule],
+  templateUrl: './carrinho.html'
 })
 export class CarrinhoClienteComponent implements OnInit {
+  private firestore: Firestore = inject(Firestore);
+  private router: Router = inject(Router);
 
+  tipoEntrega: string = 'Entrega';
+  nomeCliente: string = ''; // Campo de nome geral isolado no topo
   itensCarrinho: any[] = [];
-  valorTotal: number = 0;
 
-  constructor(
-    private carrinhoService: CarrinhoService,
-    private firestore: Firestore,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) { }
+  formEndereco = {
+    rua: '',
+    numero: '',
+    complemento: '',
+    bairro: '',
+    cidade: '',
+    estado: 'SP',
+    cep: ''
+  };
 
   ngOnInit(): void {
-    this.atualizarDadosDoCarrinho();
+    this.carregarItensDoCardapio();
   }
 
-  atualizarDadosDoCarrinho(): void {
-    this.itensCarrinho = this.carrinhoService.getItens();
-    this.valorTotal = this.carrinhoService.obterTotal();
-    this.cdr.detectChanges();
-  }
-
-  removerItem(itemId: string): void {
-    // Busca o índice do item no carrinho
-    const index = this.itensCarrinho.findIndex(i => i.id === itemId);
-    if (index !== -1) {
-      if (this.itensCarrinho[index].quantidade > 1) {
-        this.itensCarrinho[index].quantidade -= 1;
-      } else {
-        this.itensCarrinho.splice(index, 1);
-      }
+  carregarItensDoCardapio(): void {
+    const dadosMemoria = localStorage.getItem('carrinho_restaurante');
+    if (dadosMemoria) {
+      this.itensCarrinho = JSON.parse(dadosMemoria);
     }
-    this.atualizarDadosDoCarrinho();
   }
 
-  enviarPedidoAoFirestore(): void {
+  alterarTipoEntrega(tipo: string): void {
+    this.tipoEntrega = tipo;
+  }
+
+  calcularTotalCarrinho(): number {
+    return this.itensCarrinho.reduce((acc, item) => acc + (item.preco * item.quantidade), 0);
+  }
+
+  limparCarrinhoCompleto(): void {
+    this.itensCarrinho = [];
+    localStorage.removeItem('carrinho_restaurante');
+  }
+
+  async enviarPedidoAoFirestore() {
     if (this.itensCarrinho.length === 0) {
-      alert('Seu carrinho está vazio!');
+      alert('Seu carrinho está vazio! Adicione itens no cardápio.');
       return;
     }
 
-    const pedidosRef = collection(this.firestore, 'pedidos');
+    if (!this.nomeCliente || this.nomeCliente.trim() === '') {
+      alert('Por favor, digite seu Nome Completo para identificação do pedido!');
+      return;
+    }
 
-    // Monta o objeto do pedido exatamente como a Cozinha e os Entregadores esperam ler
-    const novoPedido = {
-      cliente: 'Cliente Mesa 04', // Aqui futuramente pode ser o nome do cliente logado
-      endereco: 'Consumo no Local', // Ou o endereço digitado por ele
-      status: 'aguardando', // Status inicial obrigatório para entrar na fila da cozinha
-      dataHora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-      total: this.valorTotal,
-      itens: this.itensCarrinho // Array contendo: nome, quantidade, preco
-    };
+    if (this.tipoEntrega === 'Entrega') {
+      if (!this.formEndereco.rua || !this.formEndereco.numero || !this.formEndereco.bairro) {
+        alert('Por favor, preencha os campos obrigatórios do endereço de entrega!');
+        return;
+      }
+    }
 
-    // Salva o documento no Firestore
-    addDoc(pedidosRef, novoPedido)
-      .then(() => {
-        alert('Pedido enviado com sucesso para a Cozinha! 👨‍🍳🔥');
-        this.carrinhoService.limparCarrinho(); // Zera o carrinho na memória do app
-        this.itensCarrinho = [];
-        this.valorTotal = 0;
-        this.router.navigate(['/cliente/cardapio']); // Redireciona o cliente de volta
-      })
-      .catch((err) => {
-        console.error('Erro ao enviar pedido para o Firestore:', err);
-        alert('Houve um erro ao processar o seu pedido.');
-      });
+    try {
+      const payloadPedido = {
+        numeroPedido: Math.floor(10000 + Math.random() * 90000).toString(),
+        dataHora: new Date().toLocaleString('pt-BR'),
+        status: 'Recebido', // Status padrão inicial para aparecer na Cozinha
+        tipoEntrega: this.tipoEntrega,
+        total: this.calcularTotalCarrinho(),
+        itens: this.itensCarrinho,
+        nomeCompleto: this.nomeCliente,
+
+        rua: this.tipoEntrega === 'Entrega' ? this.formEndereco.rua : '',
+        numero: this.tipoEntrega === 'Entrega' ? this.formEndereco.numero : '',
+        complemento: this.tipoEntrega === 'Entrega' ? this.formEndereco.complemento : '',
+        bairro: this.tipoEntrega === 'Entrega' ? this.formEndereco.bairro : '',
+        cidade: this.tipoEntrega === 'Entrega' ? this.formEndereco.cidade : '',
+        estado: this.tipoEntrega === 'Entrega' ? this.formEndereco.estado : '',
+        cep: this.tipoEntrega === 'Entrega' ? this.formEndereco.cep : ''
+      };
+
+      // Grava diretamente na sua coleção de 'pedidos'
+      const pedidosRef = collection(this.firestore, 'pedidos');
+      await addDoc(pedidosRef, payloadPedido);
+
+      this.limparCarrinhoCompleto();
+      alert('Pedido enviado com sucesso para a cozinha!');
+      this.router.navigate(['/pedidos']);
+    } catch (error) {
+      console.error('Erro ao gravar pedido:', error);
+      alert('Erro interno ao salvar o pedido.');
+    }
   }
 }

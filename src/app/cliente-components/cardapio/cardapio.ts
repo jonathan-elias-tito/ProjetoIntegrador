@@ -1,73 +1,65 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
-import { CarrinhoService } from '../../services/carrinho';
 
 @Component({
   selector: 'app-cliente-cardapio',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './cardapio.html',
-  styles: []
+  templateUrl: './cardapio.html'
 })
 export class CardapioClienteComponent implements OnInit, OnDestroy {
+  private firestore: Firestore = inject(Firestore);
+  private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   pratos: any[] = [];
-  private unsubCardapio: any;
+  private unsubPratos: any;
 
-  constructor(
-    private firestore: Firestore,
-    private cdr: ChangeDetectorRef,
-    private carrinhoService: CarrinhoService
-  ) { }
+  ngOnInit() {
+    // CORRIGIDO: Apontando exatamente para a coleção 'cardapio' do seu banco
+    const produtosRef = collection(this.firestore, 'cardapio');
 
-  ngOnInit(): void {
-    this.ouvirCardapioNoFirestore();
-  }
-
-  ngOnDestroy(): void {
-    if (this.unsubCardapio) this.unsubCardapio();
-  }
-
-  ouvirCardapioNoFirestore(): void {
-    const cardapioRef = collection(this.firestore, 'cardapio');
-
-    this.unsubCardapio = onSnapshot(cardapioRef, (snapshot) => {
-      const listaPratos: any[] = [];
+    this.unsubPratos = onSnapshot(produtosRef, (snapshot) => {
+      this.pratos = [];
 
       snapshot.forEach(docSnap => {
-        const dados = docSnap.data() as Record<string, any>;
-
-        // Tratamento flexível para o campo de imagem cadastrado no Firestore
-        const urlImagem = dados['imagem'] || dados['url'] || dados['foto'] || 'assets/placeholder.jpg';
-
-        // Tratamento para os ingredientes não virem como [object Object]
-        let listaIngredientes: string[] = [];
-        if (Array.isArray(dados['ingredientes'])) {
-          listaIngredientes = dados['ingredientes'];
-        } else if (dados['ingredientes'] && typeof dados['ingredientes'] === 'object') {
-          // Se foi salvo como objeto/mapa, extrai os valores dele
-          listaIngredientes = Object.values(dados['ingredientes']);
-        } else if (typeof dados['ingredientes'] === 'string') {
-          listaIngredientes = dados['ingredientes'].split(',');
+        if (docSnap.exists()) {
+          const dados = docSnap.data();
+          this.pratos.push({
+            id: docSnap.id,
+            nome: dados['nome'] || dados['titulo'] || 'Item sem nome',
+            preco: dados['preco'] || dados['valor'] || 0,
+            descricao: dados['descricao'] || '',
+            imagemUrl: dados['imagemUrl'] || dados['foto'] || ''
+          });
         }
-
-        listaPratos.push({
-          id: docSnap.id,
-          nome: dados['nome'] || 'Prato sem nome',
-          preco: dados['preco'] || 0,
-          imagem: urlImagem,
-          ingredientes: listaIngredientes
-        });
       });
 
-      this.pratos = listaPratos;
       this.cdr.detectChanges();
-    }, (err) => console.error('Erro ao buscar o cardápio do cliente:', err));
+    }, (error) => {
+      console.error('Erro ao escutar cardapio em tempo real:', error);
+    });
   }
 
-  adicionarAoCarrinho(prato: any): void {
-    this.carrinhoService.adicionar(prato);
-    alert(`${prato.nome} foi adicionado ao seu carrinho! 🛒`);
+  ngOnDestroy() {
+    if (this.unsubPratos) this.unsubPratos();
+  }
+
+  adicionarAoCarrinho(produto: any) {
+    const carrinhoAtual = JSON.parse(localStorage.getItem('carrinho_restaurante') || '[]');
+    const itemExistente = carrinhoAtual.find((item: any) => item.nome === produto.nome);
+
+    if (itemExistente) {
+      itemExistente.quantidade += 1;
+    } else {
+      carrinhoAtual.push({
+        nome: produto.nome,
+        quantidade: 1,
+        preco: produto.preco
+      });
+    }
+
+    localStorage.setItem('carrinho_restaurante', JSON.stringify(carrinhoAtual));
+    alert(`${produto.nome} adicionado ao carrinho!`);
   }
 }

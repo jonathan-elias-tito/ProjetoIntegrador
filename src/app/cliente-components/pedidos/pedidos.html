@@ -2,11 +2,11 @@
 
   <div style="margin-bottom: 30px;">
     <h1 style="font-size: 2.4rem; margin-bottom: 5px; color: #111; font-weight: bold;">Meus Pedidos</h1>
-    <p style="color: #666; margin-top: 0; font-size: 1.1rem;">Acompanhe o status dos seus pedidos em tempo real</p>
+    <p style="color: #666; margin-top: 0; font-size: 1.1rem;">Acompanhe seus pedidos em tempo real</p>
   </div>
 
   <div *ngIf="pedidos.length === 0" style="text-align: center; padding: 50px; background: white; border-radius: 12px; border: 1px solid #eee; color: #888;">
-    <p style="font-size: 1.2rem; margin: 0;">Nenhum pedido encontrado no banco de dados... 🍽</p>
+    <p style="font-size: 1.2rem; margin: 0;">Nenhum pedido encontrado... 🍽</p>
   </div>
 
   <div *ngFor="let pedido of pedidos" style="background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); padding: 30px; margin-bottom: 30px; border: 1px solid #eaeaea;">
@@ -15,30 +15,36 @@
       <div>
         <h2 style="margin: 0 0 6px 0; font-size: 1.6rem; color: #111; font-weight: bold;">Pedido #{{ pedido.numeroPedido }}</h2>
         <span style="color: #888; font-size: 0.9rem;">{{ pedido.dataHora }}</span>
+        <div *ngIf="pedido.nomeCliente" style="font-size: 0.95rem; color: #333; margin-top: 5px;"><strong>Cliente:</strong> {{ pedido.nomeCliente }}</div>
       </div>
 
       <div style="text-align: right;">
-        <span [ngStyle]="{
-          'background-color': pedido.status === 'Entregue' ? '#e8f5e9' : pedido.status === 'Saiu para entrega' ? '#e3f2fd' : pedido.status === 'Pronto' ? '#f3e5f5' : (pedido.status === 'Preparando' || pedido.status === 'Em preparação') ? '#fff8e1' : '#f5f5f5',
-          'color': pedido.status === 'Entregue' ? '#2e7d32' : pedido.status === 'Saiu para entrega' ? '#1565c0' : pedido.status === 'Pronto' ? '#7b1fa2' : (pedido.status === 'Preparando' || pedido.status === 'Em preparação') ? '#f57f17' : '#616161'
-        }" style="padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; display: inline-block;">
-          ⏱️ {{ pedido.status }}
+        <span style="background-color: #f5f5f5; color: #333; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; display: inline-block; border: 1px solid #ddd;">
+          ⏱️ Status: {{ pedido.status }}
         </span>
-        <div style="color: #555; font-size: 0.9rem; margin-top: 8px; font-weight: 500;">{{ pedido.tipoEntrega }}</div>
+        <div style="color: #00875a; font-size: 0.95rem; margin-top: 8px; font-weight: bold;">📍 {{ pedido.tipoEntrega }}</div>
       </div>
     </div>
 
     <div style="margin-bottom: 25px;">
-      <p style="color: #888; font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">Itens:</p>
+      <p style="color: #888; font-size: 0.9rem; margin-bottom: 10px; font-weight: 500;">Produtos:</p>
       <div *ngFor="let item of pedido.itens" style="background-color: #f8f9fa; padding: 14px 20px; border-radius: 8px; display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 1rem; border: 1px solid #f1f1f1;">
         <span style="color: #222;"><strong style="color: #111;">{{ item.quantidade }}x</strong> {{ item.nome }}</span>
         <span style="color: #444; font-weight: 500;">{{ item.preco | currency:'BRL' }}</span>
       </div>
     </div>
 
-    <div *ngIf="pedido.tipoEntrega === 'Entrega' || pedido.tipoEntrega === 'entrega'" style="background-color: #f7f9fc; padding: 18px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #edf2f7;">
-      <strong style="color: #2d3748; display: block; margin-bottom: 6px; font-size: 0.95rem;">Endereço de entrega:</strong>
-      <span style="color: #4a5568; font-size: 0.95rem;">{{ pedido.endereco }}</span>
+    <div *ngIf="pedido.tipoEntrega === 'Entrega'" style="background-color: #f7f9fc; padding: 18px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #edf2f7;">
+      <strong style="color: #2d3748; display: block; margin-bottom: 6px; font-size: 0.95rem;">📍 Endereço de Entrega:</strong>
+      <span style="color: #4a5568; font-size: 0.95rem; line-height: 1.4;">{{ pedido.endereco }}</span>
+    </div>
+
+    <div *ngIf="pedido.tipoEntrega === 'Retirada no Local'" style="background-color: #e3f2fd; padding: 15px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #90caf9; color: #0d47a1;">
+      <strong>Retirada:</strong> Retire seu pedido diretamente no balcão do caixa assim que estiver pronto.
+    </div>
+
+    <div *ngIf="pedido.tipoEntrega === 'Comer no Local'" style="background-color: #e8f5e9; padding: 15px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #a5d6a7; color: #1b5e20;">
+      <strong>Comer no Local:</strong> O garçom levará o prato diretamente para sua mesa assim que terminar de cozinhar!
     </div>
 
     <hr style="border: 0; border-top: 1px solid #eee; margin: 25px 0;">
@@ -52,63 +58,38 @@
 
       <div style="position: absolute; top: 16px; left: 40px; right: 40px; height: 4px; background-color: #e0e0e0; z-index: 1;"></div>
 
-      <div [ngStyle]="{
-        'width': pedido.status === 'Entregue' ? '100%' : pedido.status === 'Saiu para entrega' ? '75%' : pedido.status === 'Pronto' ? '50%' : (pedido.status === 'Preparando' || pedido.status === 'Em preparação') ? '25%' : '0%'
-      }" style="position: absolute; top: 16px; left: 40px; height: 4px; background-color: #00875a; z-index: 2; transition: width 0.5s ease-in-out;"></div>
+      <div [style.width]="calcularProgresso(pedido.status)" style="position: absolute; top: 16px; left: 40px; height: 4px; background-color: #00875a; z-index: 2; transition: width 0.4s ease-in-out;"></div>
 
-      <div style="text-align: center; z-index: 3; width: 75px;">
-        <div style="width: 34px; height: 34px; border-radius: 50%; background-color: #00875a; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">
-          ✔
-        </div>
+      <div style="text-align: center; z-index: 3; width: 85px;">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background-color: #00875a; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">✔</div>
         <span style="font-size: 0.75rem; color: #00875a; font-weight: bold;">Recebido</span>
       </div>
 
-      <div style="text-align: center; z-index: 3; width: 75px;">
+      <div style="text-align: center; z-index: 3; width: 85px;">
         <div [ngStyle]="{
-          'background-color': (pedido.status === 'Preparando' || pedido.status === 'Em preparação' || pedido.status === 'Pronto' || pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? '#00875a' : '#bdbdbd'
-        }" style="width: 34px; height: 34px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">
-          📦
-        </div>
-        <span [ngStyle]="{
-          'color': (pedido.status === 'Preparando' || pedido.status === 'Em preparação' || pedido.status === 'Pronto' || pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? '#00875a' : '#777',
-          'font-weight': (pedido.status === 'Preparando' || pedido.status === 'Em preparação' || pedido.status === 'Pronto' || pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? 'bold' : 'normal'
-        }" style="font-size: 0.75rem;">Preparo</span>
+          'background-color': (pedido.status.toLowerCase().includes('prepara') || pedido.status.toLowerCase().includes('cozinha') || pedido.status.toLowerCase().includes('pronto') || pedido.status.toLowerCase().includes('saiu') || pedido.status.toLowerCase().includes('entrega') || pedido.status.toLowerCase().includes('finalizado')) ? '#00875a' : '#bdbdbd'
+        }" style="width: 34px; height: 34px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">🍳</div>
+        <span style="font-size: 0.75rem; color: #333;">Na Cozinha</span>
       </div>
 
-      <div style="text-align: center; z-index: 3; width: 75px;">
+      <div style="text-align: center; z-index: 3; width: 105px;">
         <div [ngStyle]="{
-          'background-color': (pedido.status === 'Pronto' || pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? '#00875a' : '#bdbdbd'
+          'background-color': (pedido.status.toLowerCase().includes('pronto') || pedido.status.toLowerCase().includes('saiu') || pedido.status.toLowerCase().includes('entrega') || pedido.status.toLowerCase().includes('finalizado')) ? '#00875a' : '#bdbdbd'
         }" style="width: 34px; height: 34px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">
-          🍽️
+          <span *ngIf="pedido.tipoEntrega === 'Entrega'">🛵</span>
+          <span *ngIf="pedido.tipoEntrega === 'Retirada no Local'">📦</span>
+          <span *ngIf="pedido.tipoEntrega === 'Comer no Local'">🍽️</span>
         </div>
-        <span [ngStyle]="{
-          'color': (pedido.status === 'Pronto' || pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? '#00875a' : '#777',
-          'font-weight': (pedido.status === 'Pronto' || pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? 'bold' : 'normal'
-        }" style="font-size: 0.75rem;">Pronto</span>
+        <span style="font-size: 0.75rem; color: #333; font-weight: bold;">
+          {{ pedido.tipoEntrega === 'Entrega' ? 'Saiu p/ Entrega' : pedido.tipoEntrega === 'Retirada no Local' ? 'Pronto p/ Retirar' : 'Pronto p/ Servir' }}
+        </span>
       </div>
 
-      <div style="text-align: center; z-index: 3; width: 75px;">
+      <div style="text-align: center; z-index: 3; width: 85px;">
         <div [ngStyle]="{
-          'background-color': (pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? '#00875a' : '#bdbdbd'
-        }" style="width: 34px; height: 34px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">
-          🛵
-        </div>
-        <span [ngStyle]="{
-          'color': (pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? '#00875a' : '#777',
-          'font-weight': (pedido.status === 'Saiu para entrega' || pedido.status === 'Entregue') ? 'bold' : 'normal'
-        }" style="font-size: 0.75rem;">Em Rota</span>
-      </div>
-
-      <div style="text-align: center; z-index: 3; width: 75px;">
-        <div [ngStyle]="{
-          'background-color': pedido.status === 'Entregue' ? '#00875a' : '#bdbdbd'
-        }" style="width: 34px; height: 34px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">
-          🏠
-        </div>
-        <span [ngStyle]="{
-          'color': pedido.status === 'Entregue' ? '#00875a' : '#777',
-          'font-weight': pedido.status === 'Entregue' ? 'bold' : 'normal'
-        }" style="font-size: 0.75rem;">Entregue</span>
+          'background-color': (pedido.status.toLowerCase().includes('entregue') || pedido.status.toLowerCase().includes('finalizado') || pedido.status.toLowerCase().includes('concluido')) ? '#00875a' : '#bdbdbd'
+        }" style="width: 34px; height: 34px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px auto; font-size: 0.9rem;">🏠</div>
+        <span style="font-size: 0.75rem; color: #333;">Concluído</span>
       </div>
 
     </div>

@@ -21,9 +21,20 @@ export class PedidosClienteComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.unsubPedidos) {
-      this.unsubPedidos();
-    }
+    if (this.unsubPedidos) this.unsubPedidos();
+  }
+
+  // FUNÇÃO DE AUXÍLIO: Calcula a largura exata da barra eliminando erros de digitação
+  calcularProgresso(status: string): string {
+    if (!status) return '0%';
+    const s = status.toLowerCase().trim();
+
+    if (s.includes('recebido')) return '0%';
+    if (s.includes('prepara') || s.includes('cozinha')) return '38%';
+    if (s.includes('pronto') || s.includes('balcao') || s.includes('rota') || s.includes('saiu')) return '75%';
+    if (s.includes('entregue') || s.includes('finalizado') || s.includes('concluido')) return '100%';
+
+    return '0%';
   }
 
   ouvirPedidosNoFirestore(): void {
@@ -39,7 +50,6 @@ export class PedidosClienteComponent implements OnInit, OnDestroy {
 
             let itensTratados: any[] = [];
             const itensBrutos = dados['itens'] || dados['produtos'] || [];
-
             if (Array.isArray(itensBrutos)) {
               itensTratados = itensBrutos.map(item => ({
                 quantidade: item['quantidade'] || item['qtd'] || 1,
@@ -48,13 +58,39 @@ export class PedidosClienteComponent implements OnInit, OnDestroy {
               }));
             }
 
+            // Mapeamento completo do formulário de endereço
+            const rua = dados['rua'] || '';
+            const numero = dados['numero'] || '';
+            const complemento = dados['complemento'] ? `, ${dados['complemento']}` : '';
+            const bairro = dados['bairro'] ? ` - ${dados['bairro']}` : '';
+            const cidade = dados['cidade'] || '';
+            const estado = dados['estado'] || '';
+            const cep = dados['cep'] ? ` (CEP: ${dados['cep']})` : '';
+
+            let enderecoCompleto = dados['endereco'] || '';
+            if (rua && !enderecoCompleto) {
+              enderecoCompleto = `${rua}, ${numero}${complemento}${bairro} - ${cidade}/${estado}${cep}`;
+            }
+
+            // Mapeamento das 3 Opções de Recebimento
+            let tipoEntregaNormalizado = dados['tipoEntrega'] || 'Entrega';
+            const tipoLower = tipoEntregaNormalizado.toLowerCase();
+            if (tipoLower.includes('local') && !tipoLower.includes('retira')) {
+              tipoEntregaNormalizado = 'Comer no Local';
+            } else if (tipoLower.includes('retira')) {
+              tipoEntregaNormalizado = 'Retirada no Local';
+            } else {
+              tipoEntregaNormalizado = 'Entrega';
+            }
+
             listaPedidos.push({
               id: docSnap.id,
               numeroPedido: dados['numeroPedido'] || docSnap.id.substring(0, 5).toUpperCase(),
               dataHora: dados['dataHora'] || '02/06/2026, 15:04',
               status: dados['status'] || 'Recebido',
-              tipoEntrega: dados['tipoEntrega'] || 'Entrega',
-              endereco: dados['endereco'] || 'Rua das Flores, 123 - Centro - São Paulo/SP',
+              tipoEntrega: tipoEntregaNormalizado,
+              nomeCliente: dados['nomeCompleto'] || dados['nome'] || '',
+              endereco: enderecoCompleto || 'Endereço não preenchido',
               total: dados['total'] || dados['valorTotal'] || 0,
               itens: itensTratados
             });
@@ -63,11 +99,9 @@ export class PedidosClienteComponent implements OnInit, OnDestroy {
 
         this.pedidos = listaPedidos;
         this.cdr.detectChanges();
-      }, (error) => {
-        console.error('Erro ao escutar coleção de pedidos:', error);
-      });
+      }, (error) => console.error('Erro Firestore:', error));
     } catch (err) {
-      console.error('Erro na configuração da coleção:', err);
+      console.error('Erro de Inicialização:', err);
     }
   }
 }
