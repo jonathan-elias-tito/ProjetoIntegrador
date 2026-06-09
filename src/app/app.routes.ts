@@ -1,36 +1,49 @@
 import { Routes } from '@angular/router';
 
-// IMPORTS DO GERENTE
+// 1. TELA DE SELEÇÃO INICIAL
+import { SelecaoAcessosComponent } from './selecao-acessos/selecao-acessos';
+
+// 2. COMPONENTES DA ÁREA DO CLIENTE
+import { CardapioClienteComponent } from './cliente-components/cardapio/cardapio';
+import { CarrinhoClienteComponent } from './cliente-components/carrinho/carrinho';
+import { PedidosClienteComponent } from './cliente-components/pedidos/pedidos';
+
+// 3. COMPONENTE DA COZINHA DOS COZINHEIROS (Operacional)
+import { CozinhaComponent } from './cozinha-components/cozinha';
+
+// 4. NOVO COMPONENTE OPERACIONAL DOS ENTREGADORES
+import { EntregadoresOperacionalComponent } from './entregadores-components/entregadores'; // 👈 IMPORTAÇÃO DA PASTA NOVA!
+
+// 5. COMPONENTES DO PAINEL DO DONO (Gerente)
 import { DashboardComponent } from './gerente-components/dashboard/dashboard';
 import { EstoqueComponent } from './gerente-components/estoque/estoque';
 import { CardapioComponent } from './gerente-components/cardapio/cardapio';
 import { ClientesComponent } from './gerente-components/clientes/clientes';
-import { EntregadoresComponent } from './gerente-components/entregadores/entregadores';
-
-// IMPORTS DA COZINHA
-import { CozinhaComponent } from './cozinha-components/cozinha';
-
-// IMPORTS DO CLIENTE
-import { CardapioClienteComponent } from './cliente-components/cardapio/cardapio';
-import { CarrinhoClienteComponent } from './cliente-components/carrinho/carrinho';
-import { PedidosClienteComponent } from './cliente-components/pedidos/pedidos'; // <-- Rota Nova
-
-// TELA INICIAL
-import { SelecaoAcessosComponent } from './selecao-acessos/selecao-acessos';
+import { CozinhaComponent as CozinhaGerente } from './gerente-components/cozinha/cozinha';
+import { EntregadoresComponent as EntregadoresGerente } from './gerente-components/entregadores/entregadores';
 
 export const routes: Routes = [
-  { path: '', component: SelecaoAcessosComponent },
+  { path: '', redirectTo: 'selecao', pathMatch: 'full' },
+  { path: 'selecao', component: SelecaoAcessosComponent },
+
+  // ÁREA DO CLIENTE
+  { path: 'cliente/cardapio', component: CardapioClienteComponent },
+  { path: 'cliente/carrinho', component: CarrinhoClienteComponent },
+  { path: 'cliente/pedidos', component: PedidosClienteComponent },
+
+  // COZINHA OPERACIONAL
+  { path: 'cozinha-tela', component: CozinhaComponent },
+
+  // 👇 TELA DO FUNCIONÁRIO ENTREGADOR (Aponta para a pasta nova!)
+  { path: 'entregador-tela', component: EntregadoresOperacionalComponent },
+
+  // ÁREA ADMINISTRATIVA DO DONO
   { path: 'dashboard', component: DashboardComponent },
   { path: 'estoque', component: EstoqueComponent },
   { path: 'cardapio', component: CardapioComponent },
   { path: 'clientes', component: ClientesComponent },
-  { path: 'cozinha', component: CozinhaComponent },
-  { path: 'entregadores', component: EntregadoresComponent },
+  { path: 'cozinha', component: CozinhaGerente },
+  { path: 'entregadores', component: EntregadoresGerente }, // Fiscalização do dono
 
-  // ROTAS DO CLIENTE
-  { path: 'cliente/cardapio', component: CardapioClienteComponent },
-  { path: 'cliente/carrinho', component: CarrinhoClienteComponent },
-  { path: 'cliente/pedidos', component: PedidosClienteComponent }, // <-- Rota Nova
-
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: 'selecao' }
 ];

@@ -1,0 +1,87 @@
+.card-pedido {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 680px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  margin-bottom: 30px;
+}
+
+.badge-status {
+  background-color: #e6f4ea;
+  color: #137333;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.endereco-bloco {
+  background-color: #f8fafc;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.codigo-entrega-bloco {
+  background-color: #e6f4ea;
+  border: 1px solid #c2e7cd;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  margin: 24px 0;
+}
+
+.codigo-entrega-bloco p { margin: 0; color: #137333; font-size: 0.9rem; font-weight: 500; }
+.codigo-numerico { margin: 8px 0; color: #137333; font-size: 2.2rem; font-weight: 700; letter-spacing: 2px; line-height: 1; }
+.codigo-subtexto { margin: 0; color: #137333; font-size: 0.85rem; opacity: 0.8; }
+
+.linha-progresso {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.passo-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+  gap: 8px;
+}
+
+.passo-status::before {
+  content: "○";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background-color: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  color: #cbd5e1;
+}
+
+.passo-status.status-checked { color: #137333; }
+.passo-status.status-checked::before {
+  content: "✓";
+  background-color: #00875a;
+  border-color: #00875a;
+  color: #ffffff;
+}
+
+.tela-vazia {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  max-width: 680px;
+}

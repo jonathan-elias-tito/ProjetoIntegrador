@@ -1,74 +1,53 @@
-<div>
-  <div>
-    <h1>Cozinha - Visualização</h1>
-    <p>Acompanhe o status dos pedidos na cozinha</p>
+<div class="conteudo-principal">
+
+  <div class="header-pagina">
+    <h1 class="titulo-pagina">Cozinha - Visualização</h1>
+    <p class="subtitulo-pagina">Acompanhe o status dos pedidos na cozinha</p>
   </div>
 
-  <div style="display: flex; gap: 20px; margin-bottom: 30px;">
-    <div>
-      <h3>Aguardando</h3>
-      <h2>{{ qtdAguardando }}</h2>
+  <div class="grid-metricas-cozinha">
+    <div class="card-contador-cozinha">
+      <span class="label-contador">Aguardando</span>
+      <h2 class="numero-contador">{{ qtdAguardando }}</h2>
     </div>
-    <div>
-      <h3>Em preparação</h3>
-      <h2>{{ qtdPreparando }}</h2>
+    <div class="card-contador-cozinha card-preparacao">
+      <span class="label-contador">Em preparação</span>
+      <h2 class="numero-contador">{{ qtdPreparando }}</h2>
     </div>
-    <div>
-      <h3>Prontos</h3>
-      <h2>{{ qtdProntos }}</h2>
-    </div>
-  </div>
-
-  <div style="margin-bottom: 40px;">
-    <h2>Pedidos Aguardando Início</h2>
-    <p *ngIf="pedidosAguardando.length === 0">Nenhum pedido aguardando na fila.</p>
-
-    <div *ngFor="let p of pedidosAguardando" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
-      <div>
-        <strong>Pedido #{{ p['id']?.substring(0,5) }}</strong> - <span>{{ p['cliente'] || 'Cliente' }}</span>
-      </div>
-
-      <div style="margin: 10px 0;">
-        <ul>
-          <li *ngFor="let item of p['itens']">
-            {{ item['nome'] }} x{{ item['quantidade'] }}
-          </li>
-          <li *ngIf="!p['itens']">
-            {{ p['prato'] || 'Filé Mignon Grelhado' }} x{{ p['qtd'] || 1 }}
-          </li>
-        </ul>
-      </div>
-
-      <button (click)="iniciarPreparacao(p.id)">
-        👨‍🍳 Começar a Preparar
-      </button>
+    <div class="card-contador-cozinha card-prontos">
+      <span class="label-contador">Prontos</span>
+      <h2 class="numero-contador text-verde">{{ qtdProntos }}</h2>
     </div>
   </div>
 
-  <div style="margin-bottom: 40px;">
-    <h2>Pedidos Em Preparação</h2>
-    <p *ngIf="pedidosPreparando.length === 0">Nenhum pedido sendo preparado agora.</p>
+  <div class="container-pedidos-gerente">
 
-    <div *ngFor="let p of pedidosPreparando" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
-      <div>
-        <strong>Pedido #{{ p['id']?.substring(0,5) }}</strong> - <span>{{ p['cliente'] || 'Cliente' }}</span>
+    <div class="card-pedido-painel" *ngFor="let p of pedidosProntos">
+      <div class="topo-card-pedido">
+        <div>
+          <h3 class="id-pedido-txt">Pedido #{{ p.id }}</h3>
+          <p class="nome-cliente-txt">{{ p.cliente }}</p>
+        </div>
+        <span class="badge-status-pronto">Pronto</span>
       </div>
 
-      <div style="margin: 10px 0;">
-        <ul>
-          <li *ngFor="let item of p['itens']">
-            {{ item['nome'] }} x{{ item['quantidade'] }}
-          </li>
-          <li *ngIf="!p['itens']">
-            {{ p['prato'] || 'Filé Mignon Grelhado' }} x{{ p['qtd'] || 1 }}
-          </li>
-        </ul>
+      <div class="lista-itens-pedido">
+        <div class="item-linha" *ngFor="let item of p.itens">
+          <span class="nome-item">{{ item.nome }}</span>
+          <span class="qtd-item">x{{ item.quantidade }}</span>
+        </div>
       </div>
 
-      <button (click)="finalizarPreparacao(p.id)">
-        ✅ Deixar Pronto para Entrega
-      </button>
+      <div class="rodape-card-pedido">
+        <span class="tempo-pedido">🕒 11:33</span>
+        <span class="badge-tag-entrega">Entrega</span>
+      </div>
     </div>
+
+    <div class="sem-pedidos" *ngIf="pedidosAguardando.length === 0 && pedidosPreparando.length === 0 && pedidosProntos.length === 0">
+      <p>Nenhum pedido em produção na cozinha no momento.</p>
+    </div>
+
   </div>
 
 </div>

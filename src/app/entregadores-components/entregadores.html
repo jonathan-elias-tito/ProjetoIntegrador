@@ -1,0 +1,123 @@
+<div class="container-entregador">
+
+  <aside class="sidebar-entregador">
+    <div class="logo-area">
+      <span class="logo-icone">🍽️</span>
+      <div class="logo-texto">
+        <h2>RestauranteApp</h2>
+        <p>Área do Entregador</p>
+      </div>
+    </div>
+
+    <nav class="links-navegacao">
+      <button (click)="mudarAba('recebimento')" [class.active]="abaAtiva === 'recebimento'" class="btn-nav">
+        <span class="icone-nav">📥</span> Recebimento
+      </button>
+      <button (click)="mudarAba('entregas')" [class.active]="abaAtiva === 'entregas'" class="btn-nav">
+        <span class="icone-nav">🚚</span> Entregas
+      </button>
+    </nav>
+
+    <div class="sidebar-rodape">
+      <button (click)="voltarSelecao()" class="btn-sair">🚪 Sair</button>
+    </div>
+  </aside>
+
+  <main class="conteudo-operacional">
+
+    <section *ngIf="abaAtiva === 'recebimento'">
+      <div class="header-secao">
+        <h1>Recebimento</h1>
+        <p>Pedidos disponíveis para entrega</p>
+      </div>
+
+      <div class="grid-pedidos-disponiveis" *ngIf="pedidosDisponiveis.length > 0">
+        <div *ngFor="let p of pedidosDisponiveis" class="card-pedido-entrega">
+          <div class="card-header-pedido">
+            <h3>Pedido #{{ p.id.substring(0, 5) }}</h3>
+            <span class="badge-status-pronto">Pronto</span>
+          </div>
+
+          <p class="cliente-nome">👤 {{ p.nomeCliente || p.cliente || 'Cliente' }}</p>
+
+          <div class="endereco-bloco">
+            <p class="endereco-titulo">📍 Endereço de entrega:</p>
+            <p class="endereco-detalhe">{{ p.endereco || 'Endereço não cadastrado' }}</p>
+          </div>
+
+          <div class="card-footer-pedido">
+            <span class="valor-total">Total: R$ {{ p.total?.toFixed(2) || '0.00' }}</span>
+            <button (click)="aceitarPedido(p.id)" class="btn-acao btn-aceitar">Aceitar Pedido</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tela-vazia" *ngIf="pedidosDisponiveis.length === 0">
+        <span class="icone-vazio">📦</span>
+        <p>Não há novos pedidos prontos na cozinha aguardando entrega no momento.</p>
+      </div>
+    </section>
+
+    <section *ngIf="abaAtiva === 'entregas'">
+      <div class="header-secao">
+        <h1>Entregas</h1>
+        <p>Seus pedidos aceitos</p>
+      </div>
+
+      <div class="grid-pedidos-disponiveis" *ngIf="meusPedidosAceitos.length > 0">
+        <div *ngFor="let p of meusPedidosAceitos" class="card-pedido-entrega">
+          <div class="card-header-pedido">
+            <h3>Pedido #{{ p.id.substring(0, 5) }}</h3>
+            <span class="badge-status-rota">Em entrega</span>
+          </div>
+
+          <p class="cliente-nome">👤 {{ p.nomeCliente || p.cliente || 'Cliente' }}</p>
+
+          <div class="endereco-bloco">
+            <p class="endereco-titulo">📍 Endereço:</p>
+            <p class="endereco-detalhe">{{ p.endereco }}</p>
+          </div>
+
+          <div class="itens-pedido-lista">
+            <p class="itens-titulo">📋 Itens do pedido:</p>
+            <ul>
+              <li *ngFor="let item of p.itens">{{ item.quantidade || 1 }}x {{ item.nome || item.produto }}</li>
+              <li *ngIf="!p.itens">1x Pedido Padrão</li>
+            </ul>
+          </div>
+
+          <div class="card-footer-pedido">
+            <span class="valor-total">Total: R$ {{ p.total?.toFixed(2) || '0.00' }}</span>
+            <button (click)="abrirModalConfirmacao(p.id)" class="btn-acao btn-concluir-entrega">✓ Entrega Feita</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tela-vazia" *ngIf="meusPedidosAceitos.length === 0">
+        <span class="icone-vazio">🚚</span>
+        <p>Você não tem entregas em andamento no momento.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" *ngIf="exibirModalCodigo">
+    <div class="modal-caixa">
+      <h2>Confirmar Entrega</h2>
+      <p class="modal-subtitulo">Digite o código de confirmação fornecido pelo cliente:</p>
+
+      <input
+        type="text"
+        [(ngModel)]="codigoDigitado"
+        placeholder="0000000"
+        class="input-codigo-validacao"
+        [class.input-erro]="codigoIncorreto"
+      />
+
+      <div class="modal-acoes">
+        <button (click)="confirmarEntregaPorCodigo()" class="btn-modal btn-confirmar">Confirmar</button>
+        <button (click)="fecharModal()" class="btn-modal btn-cancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+</div>

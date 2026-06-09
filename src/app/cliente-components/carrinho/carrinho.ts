@@ -8,14 +8,15 @@ import { Router } from '@angular/router';
   selector: 'app-cliente-carrinho',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './carrinho.html'
+  templateUrl: './carrinho.html',
+  styleUrls: ['./carrinho.css']
 })
 export class CarrinhoClienteComponent implements OnInit {
   private firestore: Firestore = inject(Firestore);
   private router: Router = inject(Router);
 
   tipoEntrega: string = 'Entrega';
-  nomeCliente: string = ''; // Campo de nome geral isolado no topo
+  nomeCliente: string = '';
   itensCarrinho: any[] = [];
 
   formEndereco = {
@@ -73,8 +74,9 @@ export class CarrinhoClienteComponent implements OnInit {
     try {
       const payloadPedido = {
         numeroPedido: Math.floor(10000 + Math.random() * 90000).toString(),
+        codigoEntrega: Math.floor(1000000 + Math.random() * 9000000).toString(),
         dataHora: new Date().toLocaleString('pt-BR'),
-        status: 'Recebido', // Status padrão inicial para aparecer na Cozinha
+        status: 'Recebido',
         tipoEntrega: this.tipoEntrega,
         total: this.calcularTotalCarrinho(),
         itens: this.itensCarrinho,
@@ -89,13 +91,16 @@ export class CarrinhoClienteComponent implements OnInit {
         cep: this.tipoEntrega === 'Entrega' ? this.formEndereco.cep : ''
       };
 
-      // Grava diretamente na sua coleção de 'pedidos'
       const pedidosRef = collection(this.firestore, 'pedidos');
       await addDoc(pedidosRef, payloadPedido);
 
-      this.limparCarrinhoCompleto();
-      alert('Pedido enviado com sucesso para a cozinha!');
-      this.router.navigate(['/pedidos']);
+      alert('Pedido enviado com sucesso para a cozinha! 🎉');
+
+      // Salva no banco primeiro, navega para a tela, e só limpa os inputs depois
+      this.router.navigate(['/cliente/pedidos']).then(() => {
+        this.limparCarrinhoCompleto();
+      });
+
     } catch (error) {
       console.error('Erro ao gravar pedido:', error);
       alert('Erro interno ao salvar o pedido.');

@@ -1,0 +1,151 @@
+.conteudo-principal {
+  padding: 30px 40px;
+  background-color: #fafdff;
+  box-sizing: border-box;
+}
+
+.header-pagina {
+  margin-bottom: 24px;
+}
+
+.titulo-pagina {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #000000;
+  margin: 0 0 4px 0;
+}
+
+.subtitulo-pagina {
+  font-size: 1rem;
+  color: #666666;
+  margin: 0;
+}
+
+.grid-metricas-cozinha {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.card-contador-cozinha {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-contador-cozinha .label-contador {
+  font-size: 0.95rem;
+  color: #718096;
+  font-weight: 500;
+}
+
+.card-contador-cozinha .numero-contador {
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #000000;
+  margin: 10px 0 0 0;
+}
+
+.card-contador-cozinha.card-preparacao {
+  background-color: #ffffff;
+}
+.card-contador-cozinha.card-preparacao .numero-contador {
+  color: #dd6b20; /* Tom laranja para em preparação */
+}
+
+.card-contador-cozinha.card-prontos {
+  background-color: #f0fff4;
+  border-color: #c6f6d5;
+}
+.card-contador-cozinha.card-prontos .numero-contador {
+  color: #38a169; /* Verde para pronto */
+}
+
+/* CONTAINER DOS CARDS DE PEDIDOS */
+.container-pedidos-gerente {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-pedido-painel {
+  background: #ffffff;
+  border: 1px solid #edf2f7;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+
+.topo-card-pedido {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid #f7fafc;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+}
+
+.id-pedido-txt {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #000000;
+  margin: 0 0 4px 0;
+}
+
+.nome-cliente-txt {
+  font-size: 0.9rem;
+  color: #4a5568;
+  margin: 0;
+}
+
+.badge-status-pronto {
+  background-color: #c6f6d5;
+  color: #22543d;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 6px;
+}
+
+.lista-itens-pedido {
+  margin-bottom: 16px;
+}
+
+.item-linha {
+  display: flex;
+  justify-content: space-between;
+  background-color: #f7fafc;
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+.nome-item { color: #2d3748; font-weight: 500; }
+.qtd-item { color: #718096; font-weight: 600; }
+
+.rodape-card-pedido {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: #718096;
+}
+
+.badge-tag-entrega {
+  background-color: #ebf8ff;
+  color: #2b6cb0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.sem-pedidos {
+  text-align: center;
+  padding: 40px;
+  color: #a0aec0;
+}

@@ -1,69 +1,86 @@
 <div style="display: flex; min-height: 100vh; font-family: sans-serif; margin: 0; padding: 0;">
 
-  <div *ngIf="!router.url.includes('/cliente') && router.url !== '/'" style="width: 250px; background-color: #1a1a1a; color: white; padding: 20px; box-sizing: border-box;">
-    <h2 style="font-size: 1.5rem; margin-bottom: 5px;">RestauranteApp</h2>
-    <p style="color: #888; font-size: 0.8rem; margin-top: 0;">Painel do Dono</p>
-    <hr style="border-color: #333; margin: 20px 0;">
-    <ul style="list-style: none; padding: 0; margin: 0;">
-      <li style="margin-bottom: 15px;"><a routerLink="/dashboard" style="color: white; text-decoration: none; display: block;">📊 Informações Gerais</a></li>
-      <li style="margin-bottom: 15px;"><a routerLink="/estoque" style="color: white; text-decoration: none; display: block;">📦 Estoque</a></li>
-      <li style="margin-bottom: 15px;"><a routerLink="/cardapio" style="color: white; text-decoration: none; display: block;">🛠️ Cardápio</a></li>
-      <li style="margin-bottom: 15px;"><a routerLink="/clientes" style="color: white; text-decoration: none; display: block;">👥 Clientes</a></li>
-      <li style="margin-bottom: 15px;"><a routerLink="/cozinha" style="color: white; text-decoration: none; display: block;">🍳 Cozinha</a></li>
-      <li style="margin-bottom: 15px;"><a routerLink="/entregadores" style="color: white; text-decoration: none; display: block;">🛵 Entregadores</a></li>
-      <li style="margin-top: 40px;"><a routerLink="/" style="color: #ff3b30; text-decoration: none; display: block; font-weight: bold;">⬅️ Sair</a></li>
-    </ul>
+  <div *ngIf="!router.url.startsWith('/cliente/') && !router.url.startsWith('/area-entregador') && router.url !== '/selecao' && router.url !== '/'"
+       style="width: 250px; background-color: #1a1a1a; color: white; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <h2 style="font-size: 1.5rem; margin-bottom: 5px;">RestauranteApp</h2>
+      <p style="color: #888; font-size: 0.8rem; margin-top: 0;">Painel do Dono</p>
+      <hr style="border-color: #333; margin: 20px 0;">
+      <ul style="list-style: none; padding: 0; margin: 0;">
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/dashboard" [style.background-color]="router.url === '/dashboard' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">📊 Informações Gerais</a>
+        </li>
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/estoque" [style.background-color]="router.url === '/estoque' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">📦 Estoque</a>
+        </li>
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/cardapio" [style.background-color]="router.url === '/cardapio' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">🛠️ Cardápio</a>
+        </li>
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/clientes" [style.background-color]="router.url === '/clientes' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">👥 Clientes</a>
+        </li>
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/cozinha" [style.background-color]="router.url === '/cozinha' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">🍳 Cozinha</a>
+        </li>
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/entregadores" [style.background-color]="router.url === '/entregadores' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">🛵 Entregadores</a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <a routerLink="/selecao" style="color: #ff3b30; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-weight: bold;">⬅️ Sair</a>
+    </div>
   </div>
 
-  <div *ngIf="router.url.includes('/cliente')" style="width: 260px; background-color: #131313; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+  <div *ngIf="router.url.startsWith('/area-entregador')"
+       style="width: 250px; background-color: #1a1a1a; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+        <span style="font-size: 1.6rem;">🛵</span>
+        <h2 style="font-size: 1.5rem; margin: 0; font-weight: bold; color: white;">RestauranteApp</h2>
+      </div>
+      <p style="color: #888; font-size: 0.85rem; margin-top: 0; margin-bottom: 25px;">Área do Entregador</p>
+      <hr style="border: 0; border-top: 1px solid #333; margin-bottom: 25px;">
+      <ul style="list-style: none; padding: 0; margin: 0;">
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/area-entregador/recebimento" [style.background-color]="router.url === '/area-entregador/recebimento' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">📥 Recebimento</a>
+        </li>
+        <li style="margin-bottom: 12px;">
+          <a routerLink="/area-entregador/entregas" [style.background-color]="router.url === '/area-entregador/entregas' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">🚚 Entregas</a>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <a routerLink="/selecao" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">⬅️ Sair</a>
+    </div>
+  </div>
 
+  <div *ngIf="router.url.startsWith('/cliente/')" style="width: 260px; background-color: #131313; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
     <div>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
         <span style="font-size: 1.6rem;">🍽️</span>
         <h2 style="font-size: 1.6rem; margin: 0; font-weight: bold; color: white;">RestauranteApp</h2>
       </div>
       <p style="color: #666; font-size: 0.9rem; margin-top: 0; margin-bottom: 25px;">Área do Cliente</p>
-
       <hr style="border: 0; border-top: 1px solid #222; margin-bottom: 25px;">
-
       <ul style="list-style: none; padding: 0; margin: 0;">
-
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cliente/cardapio"
-             [style.background-color]="router.url.includes('/cliente/cardapio') ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem; transition: background 0.2s;">
-            <span style="font-size: 1.2rem;">🍴</span> Cardápio
-          </a>
+          <a routerLink="/cliente/cardapio" [style.background-color]="router.url.includes('/cliente/cardapio') ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">🍴 Cardápio</a>
         </li>
-
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cliente/carrinho"
-             [style.background-color]="router.url.includes('/cliente/carrinho') ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem; transition: background 0.2s;">
-            <span style="font-size: 1.2rem;">🛒</span> Carrinho
-          </a>
+          <a routerLink="/cliente/carrinho" [style.background-color]="router.url.includes('/cliente/carrinho') ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">🛒 Carrinho</a>
         </li>
-
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cliente/pedidos"
-             [style.background-color]="router.url.includes('/cliente/pedidos') ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem; transition: background 0.2s;">
-            <span style="font-size: 1.2rem;">📋</span> Pedidos
-          </a>
+          <a routerLink="/cliente/pedidos" [style.background-color]="router.url.includes('/cliente/pedidos') ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">📋 Pedidos</a>
         </li>
-
       </ul>
     </div>
-
     <div>
-      <a routerLink="/" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">
-        <span>⬅️</span> Sair
-      </a>
+      <a routerLink="/selecao" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">⬅️ Sair</a>
     </div>
-
   </div>
 
-  <div style="flex: 1; padding: 40px; background-color: #fafafa; min-height: 100vh; box-sizing: border-box; overflow-y: auto;">
+  <div style="flex: 1; background-color: #f8fafc; min-height: 100vh; box-sizing: border-box; overflow-y: auto;">
     <router-outlet></router-outlet>
   </div>
 

@@ -22,13 +22,14 @@ export class SelecaoAcessosComponent {
         this.router.navigate(['/cliente/cardapio']);
         break;
       case 'cozinha':
-        this.router.navigate(['/cozinha']);
+        this.router.navigate(['/cozinha-tela']);
         break;
       case 'entregador':
-        this.router.navigate(['/entregadores']);
+        // FORÇA IR PARA A NOVA TELA OPERACIONAL DO ENTREGADOR (O MENU PRETO LATERAL)
+        this.router.navigate(['/entregador-tela']);
         break;
       default:
-        console.warn('Perfil de acesso não reconhecido');
+        console.warn('Perfil de acesso não reconhecido:', perfil);
     }
   }
 }
