@@ -1,0 +1,75 @@
+<div class="conteudo-principal">
+
+  <div class="header-pagina">
+    <h1 class="titulo-pagina">Entregadores - Visualização</h1>
+    <p class="subtitulo-pagina">Acompanhe o status das entregas</p>
+  </div>
+
+  <div class="grid-metricas">
+
+    <div class="card-status card-aguardando">
+      <div class="label-status label-aguardando">
+        <span>📦</span> Aguardando entregador
+      </div>
+      <div class="valor-status valor-aguardando">{{ qtdAguardando }}</div>
+    </div>
+
+    <div class="card-status card-rota">
+      <div class="label-status label-rota">
+        <span>🚚</span> Em entrega
+      </div>
+      <div class="valor-status valor-rota">{{ qtdEmEntrega }}</div>
+    </div>
+
+    <div class="card-status card-concluido">
+      <div class="label-status label-concluido">
+        <span>✅</span> Entregues
+      </div>
+      <div class="valor-status valor-concluido">{{ qtdEntregues }}</div>
+    </div>
+
+  </div>
+
+  <div class="secao-pedidos">
+    <h2 class="titulo-secao">Aguardando Entregador</h2>
+
+    <div class="texto-vazio" *ngIf="pedidosAguardando.length === 0">
+      Nenhum pedido aguardando retirada.
+    </div>
+
+    <div class="lista-pedidos" *ngIf="pedidosAguardando.length > 0">
+      <div *ngFor="let p of pedidosAguardando" class="card-pedido-row card-pedido-aguardando">
+        <div class="pedido-info">
+          <h3>Pedido #{{ p['id']?.substring(0,5) }}</h3>
+          <p class="pedido-cliente">{{ p['nomeCliente'] || p['cliente'] || 'João Silva' }}</p>
+          <p class="pedido-endereco">{{ p['endereco'] || 'Rua das Flores, 123 - Centro - São Paulo/SP' }}</p>
+        </div>
+        <button (click)="biparQRCodeFalso(p.id)" class="btn-acao btn-bipar">
+          📷 Bipar QR Code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="secao-pedidos">
+    <h2 class="titulo-secao">Em Rota de Entrega</h2>
+
+    <div class="texto-vazio" *ngIf="pedidosEmEntrega.length === 0">
+      Nenhum entregador na rua no momento.
+    </div>
+
+    <div class="lista-pedidos" *ngIf="pedidosEmEntrega.length > 0">
+      <div *ngFor="let p of pedidosEmEntrega" class="card-pedido-row card-pedido-rota">
+        <div class="pedido-info">
+          <h3>Pedido #{{ p['id']?.substring(0,5) }}</h3>
+          <p class="pedido-cliente">{{ p['nomeCliente'] || p['cliente'] || 'João Silva' }}</p>
+          <p class="pedido-endereco">{{ p['endereco'] || 'Rua das Flores, 123 - Centro - São Paulo/SP' }}</p>
+        </div>
+        <button (click)="finalizarEntrega(p.id)" class="btn-acao btn-finalizar">
+          🏁 Finalizar Entrega
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

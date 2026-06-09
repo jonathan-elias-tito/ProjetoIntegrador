@@ -1,16 +1,19 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router'; // Importação necessária para o redirecionamento
 import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
 
 @Component({
-  selector: 'app-painel-cozinha',
+  selector: 'app-cozinha',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './cozinha.html'
+  templateUrl: './cozinha.html',
+  styleUrl: './cozinha.css'
 })
-export class CozinhaPainelComponent implements OnInit, OnDestroy {
+export class CozinhaComponent implements OnInit, OnDestroy {
   private firestore: Firestore = inject(Firestore);
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
+  private router: Router = inject(Router); // Injeção do Router do Angular
 
   pedidosRecebidos: any[] = [];
   pedidosPreparando: any[] = [];
@@ -67,9 +70,13 @@ export class CozinhaPainelComponent implements OnInit, OnDestroy {
       this.pedidosPreparando = preparando;
       this.pedidosProntos = prontos;
 
-      // Força o Angular a redesenhar as colunas na tela na hora
       this.cdr.detectChanges();
     });
+  }
+
+  // A FUNÇÃO QUE ESTAVA FALTANDO E CAUSANDO O ERRO:
+  logout(): void {
+    this.router.navigate(['/']); // Redireciona o usuário para a rota inicial de login/acesso
   }
 
   async comecarPreparar(pedidoId: string) {

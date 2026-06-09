@@ -1,0 +1,236 @@
+/* Estrutura Geral Layout */
+.layout-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+  box-sizing: border-box;
+}
+
+/* Menu Lateral Esquerdo - TOTALMENTE INTACTO */
+.sidebar-esquerda {
+  width: 260px;
+  background-color: #1a1a1a;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 30px 20px;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  box-sizing: border-box;
+}
+
+.brand-area h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.brand-area span {
+  font-size: 0.8rem;
+  color: #718096;
+  display: block;
+  margin-top: 2px;
+}
+
+.nav-lista {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-grow: 1;
+}
+
+.nav-item-ativo {
+  background-color: #00875a;
+  color: white;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-sair-sidebar {
+  background: transparent;
+  border: none;
+  color: #a0aec0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px;
+  cursor: pointer;
+}
+
+/* ============================================================
+   CORREÇÃO DEFINITIVA: INÍCIO RENTE AO MENU (IGUAL AO RECEBIMENTO)
+   ============================================================ */
+.conteudo-principal {
+  flex: 1;
+  margin-left: 260px;     /* Começa exatamente onde o menu preto termina */
+  padding: 40px;          /* Espaçamento interno padrão e limpo */
+  width: calc(100% - 260px); /* Ocupa toda a largura restante da tela */
+  background-color: #f8fafc;
+  box-sizing: border-box;
+}
+
+/* Alinhamento do título totalmente à esquerda */
+.cozinha-header-bloco {
+  width: 100%;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.cozinha-header-bloco h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+/* Grid ocupando 100% da área, esticando as colunas igualmente */
+.kanban-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  width: 100%;
+  align-items: start;
+  box-sizing: border-box;
+}
+
+/* Colunas do Kanban robustas e preenchendo o espaço */
+.kanban-coluna {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+}
+
+.coluna-titulo {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #1e293b;
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 12px;
+}
+
+.badge-contador {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.9rem;
+  padding: 2px 12px;
+  border-radius: 20px;
+}
+
+/* Cards horizontais e amplos como na versão anterior */
+.card-pedido {
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.card-recebimento { border: 2px solid #00875a; background: #fafdfa; }
+.card-preparacao { border: 2px solid #eab308; background: #fefdf0; }
+.card-envio { border: 2px solid #3b82f6; background: #f0f7ff; }
+
+.card-linha-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pedido-numero {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.badge-entrega {
+  background: #0f172a;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.cliente-nome {
+  font-size: 0.95rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.lista-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item-linha {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  color: #334155;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+.bloco-operacional {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.retirada-codigo {
+  font-size: 1.3rem;
+  color: #16a34a;
+  text-align: center;
+  display: block;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.btn-acao-cozinha {
+  width: 100%;
+  background: #00875a;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s;
+}
+
+.btn-acao-cozinha:hover {
+  background: #006644;
+}

@@ -1,12 +1,14 @@
 import { Routes } from '@angular/router';
 
 // IMPORTS DO GERENTE
-import { DashboardComponent } from './gerente-componetns/dashboard/dashboard';
-import { EstoqueComponent } from './gerente-componetns/estoque/estoque';
-import { CardapioComponent } from './gerente-componetns/cardapio/cardapio';
-import { ClientesComponent } from './gerente-componetns/clientes/clientes';
-import { CozinhaComponent } from './gerente-componetns/cozinha/cozinha';
-import { EntregadoresComponent } from './gerente-componetns/entregadores/entregadores';
+import { DashboardComponent } from './gerente-components/dashboard/dashboard';
+import { EstoqueComponent } from './gerente-components/estoque/estoque';
+import { CardapioComponent } from './gerente-components/cardapio/cardapio';
+import { ClientesComponent } from './gerente-components/clientes/clientes';
+import { EntregadoresComponent } from './gerente-components/entregadores/entregadores';
+
+// IMPORTS DA COZINHA
+import { CozinhaComponent } from './cozinha-components/cozinha';
 
 // IMPORTS DO CLIENTE
 import { CardapioClienteComponent } from './cliente-components/cardapio/cardapio';

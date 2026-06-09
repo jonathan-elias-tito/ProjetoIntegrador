@@ -7,7 +7,7 @@ import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire
   standalone: true,
   imports: [CommonModule],
   templateUrl: './entregadores.html',
-  styles: []
+  styleUrls: ['./entregadores.css']
 })
 export class EntregadoresComponent implements OnInit, OnDestroy {
 
@@ -45,10 +45,12 @@ export class EntregadoresComponent implements OnInit, OnDestroy {
         todosPedidos.push({ id: docSnap.id, ...item });
       });
 
+      // Filtra os pedidos pelos estados corretos do banco de dados
       this.pedidosAguardando = todosPedidos.filter(p => p['status'] === 'pronto' || !p['status']);
       this.pedidosEmEntrega = todosPedidos.filter(p => p['status'] === 'em_rota');
       this.pedidosEntregues = todosPedidos.filter(p => p['status'] === 'entregue');
 
+      // Atualiza os contadores em tempo real
       this.qtdAguardando = this.pedidosAguardando.length;
       this.qtdEmEntrega = this.pedidosEmEntrega.length;
       this.qtdEntregues = this.pedidosEntregues.length;
