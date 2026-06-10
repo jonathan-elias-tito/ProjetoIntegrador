@@ -1,34 +1,23 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-entregadores-operacional',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './entregadores.html',
   styleUrls: ['./entregadores.css']
 })
 export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
-  abaAtiva: string = 'recebimento';
+  public router = inject(Router);
+  private firestore: Firestore = inject(Firestore);
+  private cdr = inject(ChangeDetectorRef);
+
   pedidosDisponiveis: any[] = [];
   meusPedidosAceitos: any[] = [];
-  nomeEntregadorLogado: string = 'Carlos Motoboy';
-
-  exibirModalCodigo: boolean = false;
-  pedidoParaFinalizarId: string = '';
-  codigoDigitado: string = '';
-  codigoIncorreto: boolean = false;
-
   private unsubPedidos: any;
-
-  constructor(
-    private firestore: Firestore,
-    private cdr: ChangeDetectorRef,
-    private router: Router // 👇 Injetado o Router para fazer a navegação de saída
-  ) {}
 
   ngOnInit(): void {
     this.ouvirPedidosNoFirestore();
@@ -42,72 +31,79 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
     const pedidosRef = collection(this.firestore, 'pedidos');
 
     this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
-      const disponiveis: any[] = [];
-      const aceitosPorMim: any[] = [];
+      const todosPedidos: any[] = [];
 
       snapshot.forEach(docSnap => {
-        const item = docSnap.data() as Record<string, any>;
-        const pedido: any = { id: docSnap.id, ...item };
-
-        if (pedido.status === 'pronto') {
-          disponiveis.push(pedido);
-        } else if (pedido.status === 'em_rota' && pedido.entregador === this.nomeEntregadorLogado) {
-          aceitosPorMim.push(pedido);
-        }
+        const data = docSnap.data();
+        todosPedidos.push({
+          id: docSnap.id,
+          codigoConfirmacao: data['codigoConfirmacao'] || Math.floor(100000 + Math.random() * 900000).toString(),
+          ...data
+        });
       });
 
-      this.pedidosDisponiveis = disponiveis;
-      this.meusPedidosAceitos = aceitosPorMim;
+      // 🔍 ISSO VAI MOSTRAR NO CONSOLE (F12) TODOS OS PEDIDOS DO BANCO PRA VOCÊ VER O STATUS REAL DELES
+      console.log('📌 TODOS OS PEDIDOS DO FIRESTORE ATUALIZADOS:', todosPedidos);
+
+      // ABA RECEBIMENTO: Filtra por qualquer status comum de cozinha pronta E garante que nenhum entregador pegou ainda
+      this.pedidosDisponiveis = todosPedidos.filter(p => {
+        const statusValido =
+          p.status === 'Pronto' ||
+          p.status === 'pronto' ||
+          p.status === 'Despachado' ||
+          p.status === 'despachado' ||
+          p.status === 'Pronto para entrega' ||
+          p.status === 'Concluído' ||
+          p.status === 'concluido' ||
+          p.status === 'Finalizado';
+
+        return statusValido && !p.entregadorNome;
+      });
+
+      // ABA ENTREGA: Pedidos que ESTÃO em rota com esse entregador
+      this.meusPedidosAceitos = todosPedidos.filter(p => p.status === 'Em entrega' || p.status === 'em_rota');
+
       this.cdr.detectChanges();
-    }, (err) => console.error('Erro ao escutar pedidos:', err));
+    }, (err) => console.error('Erro ao ler do Firestore:', err));
   }
 
-  mudarAba(aba: string): void {
-    this.abaAtiva = aba;
-  }
+  aceitarPedido(pedido: any): void {
+    const nomeEntregador = prompt('Por favor, insira o seu nome para assumir esta entrega:');
 
-  voltarSelecao(): void {
-    this.router.navigate(['/selecao']); // 👈 Faz o botão Sair voltar à tela inicial
-  }
+    if (!nomeEntregador || nomeEntregador.trim() === '') {
+      alert('Ação cancelada! É obrigatório colocar seu nome.');
+      return;
+    }
 
-  aceitarPedido(pedidoId: string): void {
-    const pedidoDocRef = doc(this.firestore, 'pedidos', pedidoId);
+    const pedidoDocRef = doc(this.firestore, 'pedidos', pedido.id);
+
+    // Altera o status para "Em entrega" e injeta o nome do entregador no documento do pedido
     updateDoc(pedidoDocRef, {
-      status: 'em_rota',
-      entregador: this.nomeEntregadorLogado
-    })
-    .then(() => {
-      this.abaAtiva = 'entregas';
-    })
-    .catch(err => console.error('Erro ao aceitar pedido:', err));
+      status: 'Em entrega',
+      entregadorNome: nomeEntregador.trim(),
+      codigoConfirmacao: pedido.codigoConfirmacao
+    }).then(() => {
+      alert(`Sucesso! Pedido associado a você. Vá para a aba "Entregas".`);
+    }).catch(err => console.error('Erro ao aceitar pedido:', err));
   }
 
-  abrirModalConfirmacao(pedidoId: string): void {
-    this.pedidoParaFinalizarId = pedidoId;
-    this.codigoDigitado = '';
-    this.codigoIncorreto = false;
-    this.exibirModalCodigo = true;
-  }
+  finalizarEntrega(pedido: any): void {
+    const codigoDigitado = prompt(`Digite o Código de Confirmação de 6 dígitos exibido na tela para finalizar a entrega:`);
 
-  fecharModal(): void {
-    this.exibirModalCodigo = false;
-  }
+    if (!codigoDigitado) return;
 
-  confirmarEntregaPorCodigo(): void {
-    const pedido = this.meusPedidosAceitos.find(p => p.id === this.pedidoParaFinalizarId);
-    const codigoDoBanco = pedido?.codigoEntrega || '3004204';
+    if (codigoDigitado.trim() === pedido.codigoConfirmacao.toString()) {
+      const pedidoDocRef = doc(this.firestore, 'pedidos', pedido.id);
 
-    if (this.codigoDigitado === codigoDoBanco) {
-      const pedidoDocRef = doc(this.firestore, 'pedidos', this.pedidoParaFinalizarId);
-      updateDoc(pedidoDocRef, { status: 'entregue' })
-        .then(() => {
-          alert('Entrega confirmada com sucesso! 🎉');
-          this.exibirModalCodigo = false;
-        })
-        .catch(err => console.error('Erro ao finalizar pedido:', err));
+      // Salva definitivo como entregue
+      updateDoc(pedidoDocRef, {
+        status: 'entregue',
+        horarioFinalizacao: new Date().toISOString()
+      }).then(() => {
+        alert('🎉 Excelente! Entrega concluída com sucesso.');
+      }).catch(err => console.error('Erro ao finalizar entrega:', err));
     } else {
-      this.codigoIncorreto = true;
-      alert('Código incorreto!');
+      alert('❌ Código Incorreto! A entrega não foi finalizada. Confirme com o cliente.');
     }
   }
 }

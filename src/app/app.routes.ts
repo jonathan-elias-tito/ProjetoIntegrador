@@ -8,13 +8,13 @@ import { CardapioClienteComponent } from './cliente-components/cardapio/cardapio
 import { CarrinhoClienteComponent } from './cliente-components/carrinho/carrinho';
 import { PedidosClienteComponent } from './cliente-components/pedidos/pedidos';
 
-// 3. COMPONENTE DA COZINHA DOS COZINHEIROS (Operacional)
+// 3. COMPONENTE DA COZINHA DOS COZINHEIROS
 import { CozinhaComponent } from './cozinha-components/cozinha';
 
-// 4. NOVO COMPONENTE OPERACIONAL DOS ENTREGADORES
-import { EntregadoresOperacionalComponent } from './entregadores-components/entregadores'; // 👈 IMPORTAÇÃO DA PASTA NOVA!
+// 4. COMPONENTE OPERACIONAL DOS ENTREGADORES
+import { EntregadoresOperacionalComponent } from './entregadores-components/entregadores';
 
-// 5. COMPONENTES DO PAINEL DO DONO (Gerente)
+// 5. COMPONENTES DO PAINEL DO DONO
 import { DashboardComponent } from './gerente-components/dashboard/dashboard';
 import { EstoqueComponent } from './gerente-components/estoque/estoque';
 import { CardapioComponent } from './gerente-components/cardapio/cardapio';
@@ -34,8 +34,16 @@ export const routes: Routes = [
   // COZINHA OPERACIONAL
   { path: 'cozinha-tela', component: CozinhaComponent },
 
-  // 👇 TELA DO FUNCIONÁRIO ENTREGADOR (Aponta para a pasta nova!)
-  { path: 'entregador-tela', component: EntregadoresOperacionalComponent },
+  // 🛵 ÁREA DO ENTREGADOR COM SUB-ROTAS INTEGRADAS
+  {
+    path: 'entregador-tela',
+    component: EntregadoresOperacionalComponent,
+    children: [
+      { path: '', redirectTo: 'recebimento', pathMatch: 'full' },
+      { path: 'recebimento', component: EntregadoresOperacionalComponent },
+      { path: 'entregas', component: EntregadoresOperacionalComponent }
+    ]
+  },
 
   // ÁREA ADMINISTRATIVA DO DONO
   { path: 'dashboard', component: DashboardComponent },
@@ -43,7 +51,7 @@ export const routes: Routes = [
   { path: 'cardapio', component: CardapioComponent },
   { path: 'clientes', component: ClientesComponent },
   { path: 'cozinha', component: CozinhaGerente },
-  { path: 'entregadores', component: EntregadoresGerente }, // Fiscalização do dono
+  { path: 'entregadores', component: EntregadoresGerente },
 
   { path: '**', redirectTo: 'selecao' }
 ];

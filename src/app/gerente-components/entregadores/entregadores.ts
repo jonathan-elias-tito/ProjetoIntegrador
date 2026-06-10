@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
 
@@ -10,6 +10,8 @@ import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire
   styleUrls: ['./entregadores.css']
 })
 export class EntregadoresComponent implements OnInit, OnDestroy {
+  private firestore: Firestore = inject(Firestore);
+  private cdr = inject(ChangeDetectorRef);
 
   pedidosAguardando: any[] = [];
   pedidosEmEntrega: any[] = [];
@@ -20,11 +22,6 @@ export class EntregadoresComponent implements OnInit, OnDestroy {
   qtdEntregues: number = 0;
 
   private unsubPedidos: any;
-
-  constructor(
-    private firestore: Firestore,
-    private cdr: ChangeDetectorRef
-  ) { }
 
   ngOnInit(): void {
     this.ouvirPedidosNoFirestore();
@@ -41,16 +38,13 @@ export class EntregadoresComponent implements OnInit, OnDestroy {
       const todosPedidos: any[] = [];
 
       snapshot.forEach(docSnap => {
-        const item = docSnap.data() as Record<string, any>;
-        todosPedidos.push({ id: docSnap.id, ...item });
+        todosPedidos.push({ id: docSnap.id, ...docSnap.data() });
       });
 
-      // Filtra os pedidos pelos estados corretos do banco de dados
-      this.pedidosAguardando = todosPedidos.filter(p => p['status'] === 'pronto' || !p['status']);
-      this.pedidosEmEntrega = todosPedidos.filter(p => p['status'] === 'em_rota');
-      this.pedidosEntregues = todosPedidos.filter(p => p['status'] === 'entregue');
+      this.pedidosAguardando = todosPedidos.filter(p => p.status === 'Pronto' || p.status === 'pronto' || !p.status);
+      this.pedidosEmEntrega = todosPedidos.filter(p => p.status === 'Em entrega' || p.status === 'em_rota');
+      this.pedidosEntregues = todosPedidos.filter(p => p.status === 'entregue' || p.status === 'Concluído');
 
-      // Atualiza os contadores em tempo real
       this.qtdAguardando = this.pedidosAguardando.length;
       this.qtdEmEntrega = this.pedidosEmEntrega.length;
       this.qtdEntregues = this.pedidosEntregues.length;
@@ -61,19 +55,17 @@ export class EntregadoresComponent implements OnInit, OnDestroy {
 
   biparQRCodeFalso(pedidoId: string): void {
     alert('Simulando leitura de QR Code... 📸 [BIP!] Entrega iniciada com sucesso!');
-
     const pedidoDocRef = doc(this.firestore, 'pedidos', pedidoId);
-    updateDoc(pedidoDocRef, { status: 'em_rota' })
-      .then(() => console.log('Pedido em rota de entrega!'))
+
+    updateDoc(pedidoDocRef, { status: 'Em entrega' })
       .catch(err => console.error('Erro ao iniciar entrega:', err));
   }
 
   finalizarEntrega(pedidoId: string): void {
     const pedidoDocRef = doc(this.firestore, 'pedidos', pedidoId);
+
     updateDoc(pedidoDocRef, { status: 'entregue' })
-      .then(() => {
-        alert('Entrega concluída com sucesso! 🎉');
-      })
+      .then(() => alert('Entrega concluída com sucesso! 🎉'))
       .catch(err => console.error('Erro ao finalizar entrega:', err));
   }
 }

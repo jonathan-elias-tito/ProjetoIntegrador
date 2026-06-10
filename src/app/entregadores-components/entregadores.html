@@ -1,121 +1,109 @@
-<div class="container-entregador">
+<div style="padding: 40px; box-sizing: border-box; font-family: sans-serif; width: 100%; background-color: #f8fafc; min-height: 100vh;">
 
-  <aside class="sidebar-entregador">
-    <div class="logo-area">
-      <span class="logo-icone">🍽️</span>
-      <div class="logo-texto">
-        <h2>RestauranteApp</h2>
-        <p>Área do Entregador</p>
-      </div>
+  <div *ngIf="router.url.includes('/recebimento') || router.url === '/entregador-tela'">
+    <div style="margin-bottom: 30px;">
+      <h1 style="margin: 0; font-size: 2.2rem; font-weight: 700; color: #111827;">Recebimento</h1>
+      <p style="margin: 5px 0 0 0; color: #6b7280; font-size: 1.05rem;">Pedidos disponíveis para entrega</p>
     </div>
 
-    <nav class="links-navegacao">
-      <button (click)="mudarAba('recebimento')" [class.active]="abaAtiva === 'recebimento'" class="btn-nav">
-        <span class="icone-nav">📥</span> Recebimento
-      </button>
-      <button (click)="mudarAba('entregas')" [class.active]="abaAtiva === 'entregas'" class="btn-nav">
-        <span class="icone-nav">🚚</span> Entregas
-      </button>
-    </nav>
-
-    <div class="sidebar-rodape">
-      <button (click)="voltarSelecao()" class="btn-sair">🚪 Sair</button>
+    <div *ngIf="pedidosDisponiveis.length === 0" style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 100px; text-align: center;">
+      <span style="font-size: 4.5rem; margin-bottom: 15px;">📦</span>
+      <p style="color: #9ca3af; font-size: 1.1rem; max-width: 340px; margin: 0; line-height: 1.6;">Não há novos pedidos prontos na cozinha aguardando entrega no momento.</p>
     </div>
-  </aside>
 
-  <main class="conteudo-operacional">
+    <div class="grid-layout-entregas" *ngIf="pedidosDisponiveis.length > 0">
+      <div *ngFor="let p of pedidosDisponiveis" class="card-figma-layout">
 
-    <section *ngIf="abaAtiva === 'recebimento'">
-      <div class="header-secao">
-        <h1>Recebimento</h1>
-        <p>Pedidos disponíveis para entrega</p>
-      </div>
-
-      <div class="grid-pedidos-disponiveis" *ngIf="pedidosDisponiveis.length > 0">
-        <div *ngFor="let p of pedidosDisponiveis" class="card-pedido-entrega">
-          <div class="card-header-pedido">
-            <h3>Pedido #{{ p.id.substring(0, 5) }}</h3>
-            <span class="badge-status-pronto">Pronto</span>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.7rem; font-weight: 800; color: #000; letter-spacing: -0.5px;">Pedido</h2>
+            <h3 style="margin: 2px 0 0 0; font-size: 1.4rem; font-weight: 700; color: #111827;">#{{ p.numeroPedido || p.id?.substring(0,5) }}</h3>
           </div>
+          <span class="tag-status-pronto">Pronto</span>
+        </div>
 
-          <p class="cliente-nome">👤 {{ p.nomeCliente || p.cliente || 'Cliente' }}</p>
+        <p class="nome-cliente-titulo">{{ p.nomeCompleto || p.nomeCliente || 'Cliente Sem Nome' }}</p>
+        <p style="margin: 2px 0 16px 0; font-size: 0.95rem; color: #4b5563;">{{ p.telefone || 'Sem telefone' }}</p>
 
-          <div class="endereco-bloco">
-            <p class="endereco-titulo">📍 Endereço de entrega:</p>
-            <p class="endereco-detalhe">{{ p.endereco || 'Endereço não cadastrado' }}</p>
-          </div>
+        <div style="margin-bottom: 18px;">
+          <span style="font-size: 0.85rem; color: #6b7280; display: block; margin-bottom: 4px; font-weight: 500;">Código:</span>
+          <span style="font-size: 1.7rem; font-weight: 700; color: #00875a; letter-spacing: 0.5px;">{{ p.codigoConfirmacao }}</span>
+        </div>
 
-          <div class="card-footer-pedido">
-            <span class="valor-total">Total: R$ {{ p.total?.toFixed(2) || '0.00' }}</span>
-            <button (click)="aceitarPedido(p.id)" class="btn-acao btn-aceitar">Aceitar Pedido</button>
+        <div class="bloco-endereco-cinza">
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="font-size: 1.1rem; margin-top: 1px;">📍</span>
+            <div style="font-size: 0.95rem; color: #1f2937; line-height: 1.45;">
+              <strong style="color: #000;">{{ p.nomeCompleto || p.nomeCliente }}</strong><br>
+              {{ p.rua || p.endereco || 'Endereço não preenchido' }}<br>
+              <span *ngIf="p.bairro">{{ p.bairro }}<br></span>
+              {{ p.cidade || 'São Paulo/SP' }}<br>
+              <span style="color: #4b5563;">CEP: {{ p.cep || '01000-000' }}</span>
+            </div>
           </div>
         </div>
+
+        <div style="margin-top: 18px; font-size: 1.05rem; color: #1f2937; font-weight: 600;">
+          Total: R$ {{ p.total || p.preco || '0.00' }}
+        </div>
+
+        <button (click)="aceitarPedido(p)" class="btn-acao-verde">Aceitar Pedido</button>
       </div>
+    </div>
+  </div>
 
-      <div class="tela-vazia" *ngIf="pedidosDisponiveis.length === 0">
-        <span class="icone-vazio">📦</span>
-        <p>Não há novos pedidos prontos na cozinha aguardando entrega no momento.</p>
-      </div>
-    </section>
 
-    <section *ngIf="abaAtiva === 'entregas'">
-      <div class="header-secao">
-        <h1>Entregas</h1>
-        <p>Seus pedidos aceitos</p>
-      </div>
+  <div *ngIf="router.url.includes('/entregas')">
+    <div style="margin-bottom: 30px;">
+      <h1 style="margin: 0; font-size: 2.2rem; font-weight: 700; color: #111827;">Seus pedidos aceitos</h1>
+      <p style="margin: 5px 0 0 0; color: #6b7280; font-size: 1.05rem;">Suas entregas em andamento na rua</p>
+    </div>
 
-      <div class="grid-pedidos-disponiveis" *ngIf="meusPedidosAceitos.length > 0">
-        <div *ngFor="let p of meusPedidosAceitos" class="card-pedido-entrega">
-          <div class="card-header-pedido">
-            <h3>Pedido #{{ p.id.substring(0, 5) }}</h3>
-            <span class="badge-status-rota">Em entrega</span>
-          </div>
+    <div *ngIf="meusPedidosAceitos.length === 0" style="color: #9ca3af; font-size: 1.1rem; padding: 20px 0;">
+      Nenhuma entrega associada a você no momento. Vá na aba Recebimento para pegar pedidos!
+    </div>
 
-          <p class="cliente-nome">👤 {{ p.nomeCliente || p.cliente || 'Cliente' }}</p>
+    <div class="grid-layout-entregas" *ngIf="meusPedidosAceitos.length > 0">
+      <div *ngFor="let p of meusPedidosAceitos" class="card-figma-layout">
 
-          <div class="endereco-bloco">
-            <p class="endereco-titulo">📍 Endereço:</p>
-            <p class="endereco-detalhe">{{ p.endereco }}</p>
-          </div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+          <h2 style="margin: 0; font-size: 1.6rem; font-weight: 700; color: #000;">Pedido #{{ p.numeroPedido || p.id?.substring(0,5) }}</h2>
+          <span class="tag-status-rota">Em entrega</span>
+        </div>
 
-          <div class="itens-pedido-lista">
-            <p class="itens-titulo">📋 Itens do pedido:</p>
-            <ul>
-              <li *ngFor="let item of p.itens">{{ item.quantidade || 1 }}x {{ item.nome || item.produto }}</li>
-              <li *ngIf="!p.itens">1x Pedido Padrão</li>
-            </ul>
-          </div>
+        <p class="nome-cliente-titulo" style="margin-bottom: 18px;">{{ p.nomeCompleto || p.nomeCliente }}</p>
 
-          <div class="card-footer-pedido">
-            <span class="valor-total">Total: R$ {{ p.total?.toFixed(2) || '0.00' }}</span>
-            <button (click)="abrirModalConfirmacao(p.id)" class="btn-acao btn-concluir-entrega">✓ Entrega Feita</button>
+        <div style="margin-bottom: 18px;">
+          <span style="font-size: 0.9rem; color: #4b5563; display: block; margin-bottom: 4px; font-weight: 500;">Código de Confirmação:</span>
+          <span style="font-size: 2.4rem; font-weight: 700; color: #2563eb; letter-spacing: 1px;">{{ p.codigoConfirmacao }}</span>
+        </div>
+
+        <div class="bloco-endereco-cinza" style="background-color: #eff6ff; border-color: #dbeafe;">
+          <div style="display: flex; gap: 8px; align-items: flex-start;">
+            <span style="font-size: 1.1rem; color: #2563eb;">📍</span>
+            <div style="font-size: 0.95rem; color: #1e40af; line-height: 1.45;">
+              <strong style="color: #1e3a8a;">{{ p.nomeCompleto || p.nomeCliente }}</strong><br>
+              {{ p.rua || p.endereco }}<br>
+              <span style="font-weight: 500;">CEP: {{ p.cep }}</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="tela-vazia" *ngIf="meusPedidosAceitos.length === 0">
-        <span class="icone-vazio">🚚</span>
-        <p>Você não tem entregas em andamento no momento.</p>
-      </div>
-    </section>
-  </main>
+        <div style="margin-top: 18px;">
+          <span style="font-size: 0.9rem; color: #4b5563; font-weight: 600;">Itens do pedido:</span>
+          <div style="background-color: #f3f4f6; padding: 12px 16px; border-radius: 10px; font-size: 0.95rem; margin-top: 6px; color: #1f2937; font-weight: 600;">
+            1x {{ p.itens || p.nomePedido || 'Filé Mignon Grelhado' }}
+          </div>
+        </div>
 
-  <div class="modal-overlay" *ngIf="exibirModalCodigo">
-    <div class="modal-caixa">
-      <h2>Confirmar Entrega</h2>
-      <p class="modal-subtitulo">Digite o código de confirmação fornecido pelo cliente:</p>
+        <div style="margin-top: 18px; font-size: 1.05rem; color: #1f2937; font-weight: 700; margin-bottom: 5px;">
+          Total: R$ {{ p.total || p.preco }}
+        </div>
 
-      <input
-        type="text"
-        [(ngModel)]="codigoDigitado"
-        placeholder="0000000"
-        class="input-codigo-validacao"
-        [class.input-erro]="codigoIncorreto"
-      />
+        <button (click)="finalizarEntrega(p)" class="btn-acao-verde" style="background-color: #00875a; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          ✔ Entrega Feita
+        </button>
 
-      <div class="modal-acoes">
-        <button (click)="confirmarEntregaPorCodigo()" class="btn-modal btn-confirmar">Confirmar</button>
-        <button (click)="fecharModal()" class="btn-modal btn-cancelar">Cancelar</button>
       </div>
     </div>
   </div>

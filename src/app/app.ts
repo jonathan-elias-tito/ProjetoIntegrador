@@ -10,6 +10,6 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./app.css']
 })
 export class AppComponent {
-  // 🔥 PRECISA SER PUBLIC PARA O APP.HTML ACESSAR O CONTEÚDO DO ROUTER!
+  // Mantendo public para o template HTML ler as condicionais de rota sem travar o build
   public router = inject(Router);
 }

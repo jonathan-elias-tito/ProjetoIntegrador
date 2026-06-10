@@ -1,6 +1,6 @@
 <div style="display: flex; min-height: 100vh; font-family: sans-serif; margin: 0; padding: 0;">
 
-  <div *ngIf="!router.url.startsWith('/cliente/') && !router.url.startsWith('/area-entregador') && router.url !== '/selecao' && router.url !== '/'"
+  <div *ngIf="!router.url.startsWith('/cliente/') && !router.url.startsWith('/entregador-tela') && router.url !== '/cozinha-tela' && router.url !== '/selecao' && router.url !== '/'"
        style="width: 250px; background-color: #1a1a1a; color: white; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
     <div>
       <h2 style="font-size: 1.5rem; margin-bottom: 5px;">RestauranteApp</h2>
@@ -32,30 +32,39 @@
     </div>
   </div>
 
-  <div *ngIf="router.url.startsWith('/area-entregador')"
-       style="width: 250px; background-color: #1a1a1a; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+  <div *ngIf="router.url.startsWith('/entregador-tela')"
+       style="width: 250px; background-color: #111111; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #222;">
     <div>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
-        <span style="font-size: 1.6rem;">🛵</span>
-        <h2 style="font-size: 1.5rem; margin: 0; font-weight: bold; color: white;">RestauranteApp</h2>
+        <span style="font-size: 1.6rem;">🍽️</span>
+        <h2 style="font-size: 1.4rem; margin: 0; font-weight: bold; color: white; letter-spacing: -0.5px;">RestauranteApp</h2>
       </div>
-      <p style="color: #888; font-size: 0.85rem; margin-top: 0; margin-bottom: 25px;">Área do Entregador</p>
-      <hr style="border: 0; border-top: 1px solid #333; margin-bottom: 25px;">
+      <p style="color: #666; font-size: 0.85rem; margin-top: 0; margin-bottom: 25px;">Área do Entregador</p>
+
       <ul style="list-style: none; padding: 0; margin: 0;">
         <li style="margin-bottom: 12px;">
-          <a routerLink="/area-entregador/recebimento" [style.background-color]="router.url === '/area-entregador/recebimento' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">📥 Recebimento</a>
+          <a routerLink="/entregador-tela/recebimento"
+             [style.background-color]="router.url.includes('/recebimento') || router.url === '/entregador-tela' ? '#00875a' : 'transparent'"
+             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">
+            📥 Recebimento
+          </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/area-entregador/entregas" [style.background-color]="router.url === '/area-entregador/entregas' ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">🚚 Entregas</a>
+          <a routerLink="/entregador-tela/entregas"
+             [style.background-color]="router.url.includes('/entregas') ? '#00875a' : 'transparent'"
+             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">
+            🚚 Entregas
+          </a>
         </li>
       </ul>
     </div>
     <div>
-      <a routerLink="/selecao" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">⬅️ Sair</a>
+      <a routerLink="/selecao" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">🚪 Sair</a>
     </div>
   </div>
 
-  <div *ngIf="router.url.startsWith('/cliente/')" style="width: 260px; background-color: #131313; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+  <div *ngIf="router.url.startsWith('/cliente/')"
+       style="width: 260px; background-color: #131313; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
     <div>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
         <span style="font-size: 1.6rem;">🍽️</span>

@@ -1,71 +1,75 @@
-<div class="conteudo-principal">
+<div style="padding: 40px; box-sizing: border-box; font-family: sans-serif;">
 
-  <div class="header-pagina">
-    <h1 class="titulo-pagina">Entregadores - Visualização</h1>
-    <p class="subtitulo-pagina">Acompanhe o status das entregas</p>
+  <div style="margin-bottom: 32px;">
+    <h1 style="margin: 0; font-size: 2rem; font-weight: 700; color: #0f172a;">🛵 Entregadores - Visualização</h1>
+    <p style="margin: 6px 0 0 0; color: #64748b; font-size: 1rem;">Acompanhe e gerencie o status das entregas em tempo real</p>
   </div>
 
-  <div class="grid-metricas">
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 36px;">
 
-    <div class="card-status card-aguardando">
-      <div class="label-status label-aguardando">
+    <div style="background-color: #fff9db; border: 1px solid #ffe066; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: center; min-height: 120px; box-sizing: border-box;">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600; color: #f59f00; margin-bottom: 8px;">
         <span>📦</span> Aguardando entregador
       </div>
-      <div class="valor-status valor-aguardando">{{ qtdAguardando }}</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: #f59f00;">{{ qtdAguardando }}</div>
     </div>
 
-    <div class="card-status card-rota">
-      <div class="label-status label-rota">
+    <div style="background-color: #e7f5ff; border: 1px solid #a5d8ff; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: center; min-height: 120px; box-sizing: border-box;">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600; color: #228be6; margin-bottom: 8px;">
         <span>🚚</span> Em entrega
       </div>
-      <div class="valor-status valor-rota">{{ qtdEmEntrega }}</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: #228be6;">{{ qtdEmEntrega }}</div>
     </div>
 
-    <div class="card-status card-concluido">
-      <div class="label-status label-concluido">
+    <div style="background-color: #ebfbee; border: 1px solid #b2f2bb; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; justify-content: center; min-height: 120px; box-sizing: border-box;">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600; color: #40c057; margin-bottom: 8px;">
         <span>✅</span> Entregues
       </div>
-      <div class="valor-status valor-concluido">{{ qtdEntregues }}</div>
+      <div style="font-size: 2.5rem; font-weight: 700; color: #40c057;">{{ qtdEntregues }}</div>
     </div>
 
   </div>
 
-  <div class="secao-pedidos">
-    <h2 class="titulo-secao">Aguardando Entregador</h2>
+  <div class="container-secao">
+    <h2 style="margin: 0 0 20px 0; font-size: 1.3rem; font-weight: 600; color: #0f172a;">Aguardando Entregador</h2>
 
-    <div class="texto-vazio" *ngIf="pedidosAguardando.length === 0">
-      Nenhum pedido aguardando retirada.
+    <div style="color: #94a3b8; font-size: 0.95rem; padding: 8px 0;" *ngIf="pedidosAguardando.length === 0">
+      Nenhum pedido aguardando retirada no momento.
     </div>
 
     <div class="lista-pedidos" *ngIf="pedidosAguardando.length > 0">
-      <div *ngFor="let p of pedidosAguardando" class="card-pedido-row card-pedido-aguardando">
-        <div class="pedido-info">
-          <h3>Pedido #{{ p['id']?.substring(0,5) }}</h3>
-          <p class="pedido-cliente">{{ p['nomeCliente'] || p['cliente'] || 'João Silva' }}</p>
-          <p class="pedido-endereco">{{ p['endereco'] || 'Rua das Flores, 123 - Centro - São Paulo/SP' }}</p>
+      <div *ngFor="let p of pedidosAguardando" class="card-pedido-entrega card-aguardando-bg">
+        <div style="flex: 1;">
+          <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0f172a;">Pedido #{{ p.numeroPedido || p.id?.substring(0,5) }}</h3>
+          <p style="margin: 4px 0 0 0; font-size: 0.95rem; font-weight: 600; color: #475569;">{{ p.nomeCompleto || p.nomeCliente || 'Cliente' }}</p>
+          <p style="margin: 6px 0 0 0; font-size: 0.85rem; color: #64748b;">
+            {{ p.rua ? (p.rua + ', ' + p.numero + ' - ' + p.bairro) : (p.endereco || 'Endereço não informado') }}
+          </p>
         </div>
-        <button (click)="biparQRCodeFalso(p.id)" class="btn-acao btn-bipar">
+        <button (click)="biparQRCodeFalso(p.id)" class="btn-operacao btn-laranja">
           📷 Bipar QR Code
         </button>
       </div>
     </div>
   </div>
 
-  <div class="secao-pedidos">
-    <h2 class="titulo-secao">Em Rota de Entrega</h2>
+  <div class="container-secao" style="margin-top: 32px;">
+    <h2 style="margin: 0 0 20px 0; font-size: 1.3rem; font-weight: 600; color: #0f172a;">Em Rota de Entrega</h2>
 
-    <div class="texto-vazio" *ngIf="pedidosEmEntrega.length === 0">
-      Nenhum entregador na rua no momento.
+    <div style="color: #94a3b8; font-size: 0.95rem; padding: 8px 0;" *ngIf="pedidosEmEntrega.length === 0">
+      Nenhum entregador em rota na rua.
     </div>
 
     <div class="lista-pedidos" *ngIf="pedidosEmEntrega.length > 0">
-      <div *ngFor="let p of pedidosEmEntrega" class="card-pedido-row card-pedido-rota">
-        <div class="pedido-info">
-          <h3>Pedido #{{ p['id']?.substring(0,5) }}</h3>
-          <p class="pedido-cliente">{{ p['nomeCliente'] || p['cliente'] || 'João Silva' }}</p>
-          <p class="pedido-endereco">{{ p['endereco'] || 'Rua das Flores, 123 - Centro - São Paulo/SP' }}</p>
+      <div *ngFor="let p of pedidosEmEntrega" class="card-pedido-entrega card-rota-bg">
+        <div style="flex: 1;">
+          <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0f172a;">Pedido #{{ p.numeroPedido || p.id?.substring(0,5) }}</h3>
+          <p style="margin: 4px 0 0 0; font-size: 0.95rem; font-weight: 600; color: #475569;">{{ p.nomeCompleto || p.nomeCliente || 'Cliente' }}</p>
+          <p style="margin: 6px 0 0 0; font-size: 0.85rem; color: #64748b;">
+            {{ p.rua ? (p.rua + ', ' + p.numero + ' - ' + p.bairro) : (p.endereco || 'Endereço não informado') }}
+          </p>
         </div>
-        <button (click)="finalizarEntrega(p.id)" class="btn-acao btn-finalizar">
+        <button (click)="finalizarEntrega(p.id)" class="btn-operacao btn-verde">
           🏁 Finalizar Entrega
         </button>
       </div>

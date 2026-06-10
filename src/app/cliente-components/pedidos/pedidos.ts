@@ -34,7 +34,7 @@ export class PedidosClienteComponent implements OnInit, OnDestroy {
       });
 
       this.meusPedidos = lista;
-      this.cdr.detectChanges(); // Força atualização do HTML instantaneamente
+      this.cdr.detectChanges();
     }, (err) => console.error('Erro ao buscar pedidos:', err));
   }
 }
