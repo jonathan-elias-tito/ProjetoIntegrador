@@ -70,9 +70,7 @@
   cursor: pointer;
 }
 
-/* ============================================================
-   CORREÇÃO DEFINITIVA: INÍCIO RENTE AO MENU (IGUAL AO RECEBIMENTO)
-   ============================================================ */
+/* Conteúdo Principal */
 .conteudo-principal {
   flex: 1;
   margin-left: 260px;     /* Começa exatamente onde o menu preto termina */
@@ -137,7 +135,7 @@
   border-radius: 20px;
 }
 
-/* Cards horizontais e amplos como na versão anterior */
+/* Cards horizontais e amplos */
 .card-pedido {
   border-radius: 12px;
   padding: 16px;
@@ -233,4 +231,55 @@
 
 .btn-acao-cozinha:hover {
   background: #006644;
+}
+
+/* ============================================================
+   ESTILOS DO AVISO DE EXPEDIENTE ENCERRADO (INTEGRADO AO CONTEÚDO)
+   ============================================================ */
+.aviso-fechado-container {
+  flex: 1;
+  margin-left: 260px;     /* Garante que o aviso não cubra a barra lateral preta */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f8fafc;
+  box-sizing: border-box;
+  padding: 40px;
+}
+
+.aviso-card {
+  text-align: center;
+  background: #ffffff;
+  padding: 45px 35px;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  border: 1px solid #e5e7eb;
+  max-width: 480px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.aviso-icone {
+  font-size: 4rem;
+}
+
+.aviso-card h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.5px;
+}
+
+.aviso-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
 }

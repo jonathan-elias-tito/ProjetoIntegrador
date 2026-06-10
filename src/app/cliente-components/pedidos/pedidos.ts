@@ -30,7 +30,9 @@ export class PedidosClienteComponent implements OnInit, OnDestroy {
     this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
       const lista: any[] = [];
       snapshot.forEach(docSnap => {
-        lista.push({ id: docSnap.id, ...docSnap.data() });
+        if (docSnap.exists()) {
+          lista.push({ id: docSnap.id, ...docSnap.data() });
+        }
       });
 
       this.meusPedidos = lista;

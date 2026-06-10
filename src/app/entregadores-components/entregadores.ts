@@ -1,9 +1,9 @@
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
 import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
-
-@Component({
+import { filter } from 'rxjs/operators';
+import { FaturamentoService } from '../services/faturamento';@Component({
   selector: 'app-entregadores-operacional',
   standalone: true,
   imports: [CommonModule],
@@ -14,20 +14,59 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
   public router = inject(Router);
   private firestore: Firestore = inject(Firestore);
   private cdr = inject(ChangeDetectorRef);
+  private faturamentoService = inject(FaturamentoService); // Injetando o faturamento
 
   pedidosDisponiveis: any[] = [];
   meusPedidosAceitos: any[] = [];
+
+  // Controla se o expediente acabou para os motoboys
+  lojaAberta: boolean = true;
+  expedienteEncerrado: boolean = false;
+
   private unsubPedidos: any;
+  private unsubStatus: any;
+  private subRouter: any;
 
   ngOnInit(): void {
+    this.ouvirStatusLoja();
     this.ouvirPedidosNoFirestore();
+
+    this.subRouter = this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.ouvirPedidosNoFirestore();
+    });
   }
 
   ngOnDestroy(): void {
     if (this.unsubPedidos) this.unsubPedidos();
+    if (this.unsubStatus) this.unsubStatus();
+    if (this.subRouter) this.subRouter.unsubscribe();
+  }
+
+  ouvirStatusLoja(): void {
+    const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
+    this.unsubStatus = onSnapshot(statusRef, (docSnap) => {
+      if (docSnap.exists()) {
+        this.lojaAberta = docSnap.data()['aberto'] ?? true;
+        this.verificarFimExpediente();
+      }
+    });
+  }
+
+  verificarFimExpediente(): void {
+    // O motoboy só para se a loja fechou E se ele não tiver nenhuma entrega em rota ativa nas mãos dele
+    const semEntregasPendentes = this.pedidosDisponiveis.length === 0 && this.meusPedidosAceitos.length === 0;
+
+    this.expedienteEncerrado = !this.lojaAberta && semEntregasPendentes;
+    this.cdr.detectChanges();
   }
 
   ouvirPedidosNoFirestore(): void {
+    if (this.unsubPedidos) this.unsubPedidos();
+
+    console.log('🚀 A função ouvirPedidosNoFirestore FOI CHAMADA COM SUCESSO!');
+
     const pedidosRef = collection(this.firestore, 'pedidos');
 
     this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
@@ -42,29 +81,15 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
         });
       });
 
-      // 🔍 ISSO VAI MOSTRAR NO CONSOLE (F12) TODOS OS PEDIDOS DO BANCO PRA VOCÊ VER O STATUS REAL DELES
-      console.log('📌 TODOS OS PEDIDOS DO FIRESTORE ATUALIZADOS:', todosPedidos);
+      console.log('📌 BANCO DE DADOS ATUAL:', todosPedidos);
 
-      // ABA RECEBIMENTO: Filtra por qualquer status comum de cozinha pronta E garante que nenhum entregador pegou ainda
-      this.pedidosDisponiveis = todosPedidos.filter(p => {
-        const statusValido =
-          p.status === 'Pronto' ||
-          p.status === 'pronto' ||
-          p.status === 'Despachado' ||
-          p.status === 'despachado' ||
-          p.status === 'Pronto para entrega' ||
-          p.status === 'Concluído' ||
-          p.status === 'concluido' ||
-          p.status === 'Finalizado';
-
-        return statusValido && !p.entregadorNome;
-      });
-
-      // ABA ENTREGA: Pedidos que ESTÃO em rota com esse entregador
+      this.pedidosDisponiveis = todosPedidos.filter(p => !p.entregadorNome);
       this.meusPedidosAceitos = todosPedidos.filter(p => p.status === 'Em entrega' || p.status === 'em_rota');
 
-      this.cdr.detectChanges();
-    }, (err) => console.error('Erro ao ler do Firestore:', err));
+      this.verificarFimExpediente();
+    }, (err) => {
+      console.error('❌ Erro crítico de conexão com o Firestore:', err);
+    });
   }
 
   aceitarPedido(pedido: any): void {
@@ -77,7 +102,6 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
 
     const pedidoDocRef = doc(this.firestore, 'pedidos', pedido.id);
 
-    // Altera o status para "Em entrega" e injeta o nome do entregador no documento do pedido
     updateDoc(pedidoDocRef, {
       status: 'Em entrega',
       entregadorNome: nomeEntregador.trim(),
@@ -88,22 +112,25 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
   }
 
   finalizarEntrega(pedido: any): void {
-    const codigoDigitado = prompt(`Digite o Código de Confirmação de 6 dígitos exibido na tela para finalizar a entrega:`);
+    const codigoDigitado = prompt(`Digite o Código de Confirmação para finalizar a entrega:`);
 
     if (!codigoDigitado) return;
 
     if (codigoDigitado.trim() === pedido.codigoConfirmacao.toString()) {
       const pedidoDocRef = doc(this.firestore, 'pedidos', pedido.id);
 
-      // Salva definitivo como entregue
       updateDoc(pedidoDocRef, {
         status: 'entregue',
         horarioFinalizacao: new Date().toISOString()
-      }).then(() => {
+      }).then(async () => {
+        // 🚀 ADICIONADO: Soma o valor do delivery concluído ao faturamento
+        const valorDoPedido = pedido.total || pedido.preco || 0;
+        await this.faturamentoService.somarAoFaturamentoDiario(valorDoPedido);
+
         alert('🎉 Excelente! Entrega concluída com sucesso.');
       }).catch(err => console.error('Erro ao finalizar entrega:', err));
     } else {
-      alert('❌ Código Incorreto! A entrega não foi finalizada. Confirme com o cliente.');
+      alert('❌ Código Incorreto! A entrega não foi finalizada.');
     }
   }
 }

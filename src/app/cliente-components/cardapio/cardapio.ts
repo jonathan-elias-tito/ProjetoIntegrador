@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
+import { Firestore, collection, onSnapshot, doc, getDoc } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-cliente-cardapio',
@@ -16,7 +16,6 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
   private unsubPratos: any;
 
   ngOnInit() {
-    // CORRIGIDO: Apontando exatamente para a coleção 'cardapio' do seu banco
     const produtosRef = collection(this.firestore, 'cardapio');
 
     this.unsubPratos = onSnapshot(produtosRef, (snapshot) => {
@@ -45,21 +44,35 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
     if (this.unsubPratos) this.unsubPratos();
   }
 
-  adicionarAoCarrinho(produto: any) {
-    const carrinhoAtual = JSON.parse(localStorage.getItem('carrinho_restaurante') || '[]');
-    const itemExistente = carrinhoAtual.find((item: any) => item.nome === produto.nome);
+  // Verifica o status no banco antes de permitir a adição ao carrinho
+  async adicionarAoCarrinho(produto: any) {
+    try {
+      const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
+      const statusSnap = await getDoc(statusRef);
 
-    if (itemExistente) {
-      itemExistente.quantidade += 1;
-    } else {
-      carrinhoAtual.push({
-        nome: produto.nome,
-        quantidade: 1,
-        preco: produto.preco
-      });
+      if (statusSnap.exists() && statusSnap.data()['aberto'] === false) {
+        alert("Desculpe, o restaurante acabou de fechar o caixa! Não é possível adicionar novos itens.");
+        return;
+      }
+
+      const carrinhoAtual = JSON.parse(localStorage.getItem('carrinho_restaurante') || '[]');
+      const itemExistente = carrinhoAtual.find((item: any) => item.nome === produto.nome);
+
+      if (itemExistente) {
+        itemExistente.quantidade += 1;
+      } else {
+        carrinhoAtual.push({
+          nome: produto.nome,
+          quantidade: 1,
+          preco: produto.preco
+        });
+      }
+
+      localStorage.setItem('carrinho_restaurante', JSON.stringify(carrinhoAtual));
+      alert(`${produto.nome} adicionado ao carrinho!`);
+
+    } catch (err) {
+      console.error("Erro ao verificar status do restaurante:", err);
     }
-
-    localStorage.setItem('carrinho_restaurante', JSON.stringify(carrinhoAtual));
-    alert(`${produto.nome} adicionado ao carrinho!`);
   }
 }

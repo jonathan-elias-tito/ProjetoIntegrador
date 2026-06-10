@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Firestore, collection, addDoc } from '@angular/fire/firestore';
+import { Firestore, collection, addDoc, doc, getDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 
 @Component({
@@ -54,6 +54,22 @@ export class CarrinhoClienteComponent implements OnInit {
   }
 
   async enviarPedidoAoFirestore() {
+    // 1. BARREIRA TÉCNICA CRÍTICA: Verifica se a loja está aberta no Firestore antes de enviar
+    try {
+      const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
+      const statusSnap = await getDoc(statusRef);
+
+      if (statusSnap.exists() && statusSnap.data()['aberto'] === false) {
+        alert('Atenção! O restaurante fechou o expediente e não está mais aceitando pedidos hoje.');
+        return;
+      }
+    } catch (error) {
+      console.error('Erro ao verificar status de fechamento:', error);
+      alert('Erro de conexão ao verificar se o restaurante está aberto.');
+      return;
+    }
+
+    // Validações padrões do formulário
     if (this.itensCarrinho.length === 0) {
       alert('Seu carrinho está vazio! Adicione itens no cardápio.');
       return;
@@ -71,12 +87,14 @@ export class CarrinhoClienteComponent implements OnInit {
       }
     }
 
+    // Envio do payload normal se passar por todas as travas
     try {
       const payloadPedido = {
         numeroPedido: Math.floor(10000 + Math.random() * 90000).toString(),
         codigoEntrega: Math.floor(1000000 + Math.random() * 9000000).toString(),
         dataHora: new Date().toLocaleString('pt-BR'),
         status: 'Recebido',
+        tipoPedido: this.tipoEntrega, // Mantido compatível com o listener do seu Dashboard
         tipoEntrega: this.tipoEntrega,
         total: this.calcularTotalCarrinho(),
         itens: this.itensCarrinho,
@@ -96,7 +114,6 @@ export class CarrinhoClienteComponent implements OnInit {
 
       alert('Pedido enviado com sucesso para a cozinha! 🎉');
 
-      // Salva no banco primeiro, navega para a tela, e só limpa os inputs depois
       this.router.navigate(['/cliente/pedidos']).then(() => {
         this.limparCarrinhoCompleto();
       });

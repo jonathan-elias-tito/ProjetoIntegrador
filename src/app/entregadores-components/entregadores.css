@@ -78,3 +78,51 @@
 .btn-acao-verde:active {
   transform: scale(0.97);
 }
+
+/* ============================================================
+   ESTILOS DO AVISO DE EXPEDIENTE ENCERRADO (MANTENDO O PADRÃO FIGMA)
+   ============================================================ */
+.aviso-fechado-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.aviso-card {
+  text-align: center;
+  background: #ffffff;
+  padding: 45px 35px;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  border: 1px solid #e5e7eb;
+  max-width: 480px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.aviso-icone {
+  font-size: 4rem;
+}
+
+.aviso-card h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.5px;
+}
+
+.aviso-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
