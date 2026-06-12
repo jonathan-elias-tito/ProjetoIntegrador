@@ -2,7 +2,9 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angula
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
-import { FaturamentoService } from '../services/faturamento';@Component({
+import { FaturamentoService } from '../services/faturamento';
+
+@Component({
   selector: 'app-cozinha',
   standalone: true,
   imports: [CommonModule],
@@ -13,13 +15,12 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   private firestore: Firestore = inject(Firestore);
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
   private router: Router = inject(Router);
-  private faturamentoService = inject(FaturamentoService); // Injetando o faturamento
+  private faturamentoService = inject(FaturamentoService);
 
   pedidosRecebidos: any[] = [];
   pedidosPreparando: any[] = [];
   pedidosProntos: any[] = [];
 
-  // Controla se o expediente acabou (Loja fechada E sem pedidos pendentes)
   lojaAberta: boolean = true;
   expedienteEncerrado: boolean = false;
 
@@ -47,7 +48,6 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   }
 
   verificarFimExpediente(): void {
-    // Só encerra o expediente se a loja estiver fechada E não houver nenhum pedido nas listas
     const semPedidos = this.pedidosRecebidos.length === 0 &&
                         this.pedidosPreparando.length === 0 &&
                         this.pedidosProntos.length === 0;
@@ -117,13 +117,10 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   }
 
   async despacharParaSalao(pedidoId: string) {
-    // Busca o objeto do pedido na lista de prontos para extrair o valor ('total')
     const pedido = this.pedidosProntos.find(p => p.id === pedidoId);
-
     const pedidoDoc = doc(this.firestore, 'pedidos', pedidoId);
     await updateDoc(pedidoDoc, { status: 'Finalizado' });
 
-    // 🚀 ADICIONADO: Se o pedido existir localmente, computa a venda de balcão direto no faturamento
     if (pedido) {
       const valorDoPedido = pedido.total || 0;
       await this.faturamentoService.somarAoFaturamentoDiario(valorDoPedido);
@@ -131,8 +128,6 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   }
 
   async entregarParaMotoboy(pedidoId: string) {
-    // Muda o status para disponibilizar para o motoboy.
-    // O faturamento NÃO é chamado aqui pois o motoboy somará ao concluir na rua.
     const pedidoDoc = doc(this.firestore, 'pedidos', pedidoId);
     await updateDoc(pedidoDoc, { status: 'Aguardando Coleta' });
   }

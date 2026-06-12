@@ -16,6 +16,7 @@ export class CarrinhoClienteComponent implements OnInit {
   private router: Router = inject(Router);
 
   tipoEntrega: string = 'Entrega';
+  formaPagamento: string = 'Pix'; // Valor padrão inicial selecionado
   nomeCliente: string = '';
   itensCarrinho: any[] = [];
 
@@ -24,7 +25,7 @@ export class CarrinhoClienteComponent implements OnInit {
     numero: '',
     complemento: '',
     bairro: '',
-    cidade: '',
+    cidade: 'Cidade Exemplo',
     estado: 'SP',
     cep: ''
   };
@@ -44,6 +45,10 @@ export class CarrinhoClienteComponent implements OnInit {
     this.tipoEntrega = tipo;
   }
 
+  selecionarFormaPagamento(forma: string): void {
+    this.formaPagamento = forma;
+  }
+
   calcularTotalCarrinho(): number {
     return this.itensCarrinho.reduce((acc, item) => acc + (item.preco * item.quantidade), 0);
   }
@@ -54,7 +59,6 @@ export class CarrinhoClienteComponent implements OnInit {
   }
 
   async enviarPedidoAoFirestore() {
-    // 1. BARREIRA TÉCNICA CRÍTICA: Verifica se a loja está aberta no Firestore antes de enviar
     try {
       const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
       const statusSnap = await getDoc(statusRef);
@@ -69,7 +73,6 @@ export class CarrinhoClienteComponent implements OnInit {
       return;
     }
 
-    // Validações padrões do formulário
     if (this.itensCarrinho.length === 0) {
       alert('Seu carrinho está vazio! Adicione itens no cardápio.');
       return;
@@ -87,15 +90,15 @@ export class CarrinhoClienteComponent implements OnInit {
       }
     }
 
-    // Envio do payload normal se passar por todas as travas
     try {
       const payloadPedido = {
         numeroPedido: Math.floor(10000 + Math.random() * 90000).toString(),
         codigoEntrega: Math.floor(1000000 + Math.random() * 9000000).toString(),
         dataHora: new Date().toLocaleString('pt-BR'),
         status: 'Recebido',
-        tipoPedido: this.tipoEntrega, // Mantido compatível com o listener do seu Dashboard
+        tipoPedido: this.tipoEntrega,
         tipoEntrega: this.tipoEntrega,
+        formaPagamento: this.formaPagamento, // Enviando forma de pagamento para a coleção
         total: this.calcularTotalCarrinho(),
         itens: this.itensCarrinho,
         nomeCompleto: this.nomeCliente,

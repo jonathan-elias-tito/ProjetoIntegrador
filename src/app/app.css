@@ -3,8 +3,10 @@ body, html {
   padding: 0;
   box-sizing: border-box;
   background-color: #f8fafc;
+  font-family: 'Inter', sans-serif;
 }
 
 * {
   box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
 }

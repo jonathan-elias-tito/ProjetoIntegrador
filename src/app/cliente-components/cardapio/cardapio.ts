@@ -6,7 +6,8 @@ import { Firestore, collection, onSnapshot, doc, getDoc } from '@angular/fire/fi
   selector: 'app-cliente-cardapio',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './cardapio.html'
+  templateUrl: './cardapio.html',
+  styleUrls: ['./cardapio.css']
 })
 export class CardapioClienteComponent implements OnInit, OnDestroy {
   private firestore: Firestore = inject(Firestore);
@@ -29,7 +30,8 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
             nome: dados['nome'] || dados['titulo'] || 'Item sem nome',
             preco: dados['preco'] || dados['valor'] || 0,
             descricao: dados['descricao'] || '',
-            imagemUrl: dados['imagemUrl'] || dados['foto'] || ''
+            imagemUrl: dados['imagemUrl'] || dados['foto'] || '',
+            ingredientes: dados['ingredientes'] || [] // Traz os badges de ingredientes dinamicamente
           });
         }
       });
@@ -44,7 +46,6 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
     if (this.unsubPratos) this.unsubPratos();
   }
 
-  // Verifica o status no banco antes de permitir a adição ao carrinho
   async adicionarAoCarrinho(produto: any) {
     try {
       const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
@@ -69,7 +70,7 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
       }
 
       localStorage.setItem('carrinho_restaurante', JSON.stringify(carrinhoAtual));
-      alert(`${produto.nome} adicionado ao carrinho!`);
+      alert(`${produto.nome} adicionado ao carrinho! 🎉`);
 
     } catch (err) {
       console.error("Erro ao verificar status do restaurante:", err);

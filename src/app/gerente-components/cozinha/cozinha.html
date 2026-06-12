@@ -22,10 +22,54 @@
 
   <div class="container-pedidos-gerente">
 
-    <div class="card-pedido-painel" *ngFor="let p of pedidosProntos">
+    <div class="card-pedido-painel border-aguardando" *ngFor="let p of pedidosAguardando">
       <div class="topo-card-pedido">
         <div>
-          <h3 class="id-pedido-txt">Pedido #{{ p.id }}</h3>
+          <h3 class="id-pedido-txt">Pedido #{{ p.id.substring(0, 4) }}</h3>
+          <p class="nome-cliente-txt">{{ p.cliente }}</p>
+        </div>
+        <span class="badge-status-aguardando">Aguardando</span>
+      </div>
+
+      <div class="lista-itens-pedido">
+        <div class="item-linha" *ngFor="let item of p.itens">
+          <span class="nome-item">{{ item.nome }}</span>
+          <span class="qtd-item">x{{ item.quantidade }}</span>
+        </div>
+      </div>
+
+      <div class="rodape-card-pedido">
+        <span>🕒 {{ p.hora }}</span>
+        <span class="badge-tag-entrega">{{ p.tipoPedido }}</span>
+      </div>
+    </div>
+
+    <div class="card-pedido-painel border-preparando" *ngFor="let p of pedidosPreparando">
+      <div class="topo-card-pedido">
+        <div>
+          <h3 class="id-pedido-txt">Pedido #{{ p.id.substring(0, 4) }}</h3>
+          <p class="nome-cliente-txt">{{ p.cliente }}</p>
+        </div>
+        <span class="badge-status-preparando">Em Preparação</span>
+      </div>
+
+      <div class="lista-itens-pedido">
+        <div class="item-linha" *ngFor="let item of p.itens">
+          <span class="nome-item">{{ item.nome }}</span>
+          <span class="qtd-item">x{{ item.quantidade }}</span>
+        </div>
+      </div>
+
+      <div class="rodape-card-pedido">
+        <span>🕒 {{ p.hora }}</span>
+        <span class="badge-tag-entrega">{{ p.tipoPedido }}</span>
+      </div>
+    </div>
+
+    <div class="card-pedido-painel border-pronto" *ngFor="let p of pedidosProntos">
+      <div class="topo-card-pedido">
+        <div>
+          <h3 class="id-pedido-txt">Pedido #{{ p.id.substring(0, 4) }}</h3>
           <p class="nome-cliente-txt">{{ p.cliente }}</p>
         </div>
         <span class="badge-status-pronto">Pronto</span>
@@ -39,8 +83,8 @@
       </div>
 
       <div class="rodape-card-pedido">
-        <span class="tempo-pedido">🕒 11:33</span>
-        <span class="badge-tag-entrega">Entrega</span>
+        <span>🕒 {{ p.hora }}</span>
+        <span class="badge-tag-entrega">{{ p.tipoPedido }}</span>
       </div>
     </div>
 
@@ -48,6 +92,4 @@
       <p>Nenhum pedido em produção na cozinha no momento.</p>
     </div>
 
-  </div>
-
-</div>
+  </div> </div>

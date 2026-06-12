@@ -1,7 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, collectionData } from '@angular/fire/firestore'; // <--- Importações do Firebase
-import { Observable } from 'rxjs';
+import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
 
 interface PedidoCliente {
   numero: string;
@@ -16,36 +15,86 @@ interface Cliente {
   totalPedidos: number;
   totalGasto: number;
   ultimoPedido: PedidoCliente;
+  formaPagamento: string;
 }
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './clientes.html',
-  styles: []
+  templateUrl: './clientes.html', // ✨ CORRIGIDO: Apontando para o HTML de clientes
+  styleUrls: ['./clientes.css']   // ✨ CORRIGIDO: Apontando para o CSS de clientes
 })
-export class ClientesComponent implements OnInit {
+export class ClientesComponent implements OnInit, OnDestroy { // ✨ Exportação garantida para o app.routes.ts
+  private firestore: Firestore = inject(Firestore);
+  private cdr = inject(ChangeDetectorRef);
 
-  // A lista agora começa vazia e vai carregar o que vier do banco de dados
   clientes: Cliente[] = [];
   totalClientes: number = 0;
-
-  // Injetando o Firestore que você já configurou no projeto
-  constructor(private firestore: Firestore) {}
+  private unsubPedidos: any;
 
   ngOnInit(): void {
-    this.escutarClientesDoFirestore();
+    this.escutarPedidosParaClientes();
   }
 
-  escutarClientesDoFirestore(): void {
-    // 1. Aponta para a coleção 'clientes' lá no seu painel do Firebase
-    const colecaoClientes = collection(this.firestore, 'clientes');
+  ngOnDestroy(): void {
+    if (this.unsubPedidos) {
+      this.unsubPedidos();
+    }
+  }
 
-    // 2. O collectionData fica escutando o banco em tempo real. Mudar lá, muda na tela na hora!
-    collectionData(colecaoClientes, { idField: 'id' }).subscribe((dados: any[]) => {
-      this.clientes = dados as Cliente[];
+  escutarPedidosParaClientes(): void {
+    const pedidosRef = collection(this.firestore, 'pedidos');
+
+    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
+      const mapaClientes: { [nome: string]: Cliente } = {};
+
+      snapshot.forEach((docSnap) => {
+        if (docSnap.exists()) {
+          const dados = docSnap.data();
+
+          // Captura flexível do nome do cliente
+          const nomeCliente = dados['nomeCompleto'] || dados['cliente'] || dados['nomeCliente'] || 'Cliente Anônimo';
+          const valorPedido = Number(dados['total'] || dados['valorTotal'] || 0);
+
+          const statusRaw = (dados['status'] || 'recebido').toLowerCase().trim();
+          let statusFormatado = 'Aguardando';
+          let corBadge = '#dd6b20';
+
+          if (statusRaw === 'preparando') {
+            statusFormatado = 'Em Preparação';
+            corBadge = '#dd6b20';
+          } else if (statusRaw === 'pronto') {
+            statusFormatado = 'Pronto';
+            corBadge = '#38a169';
+          }
+
+          const pagamento = dados['formaPagamento'] || dados['pagamento'] || 'Não Informado';
+
+          if (!mapaClientes[nomeCliente]) {
+            mapaClientes[nomeCliente] = {
+              id: docSnap.id.substring(0, 6).toUpperCase(),
+              nome: nomeCliente,
+              inicial: nomeCliente.charAt(0).toUpperCase(),
+              totalPedidos: 0,
+              totalGasto: 0,
+              ultimoPedido: {
+                numero: `#${docSnap.id.substring(0, 4).toUpperCase()}`,
+                status: statusFormatado,
+                corStatus: corBadge
+              },
+              formaPagamento: pagamento
+            };
+          }
+
+          mapaClientes[nomeCliente].totalPedidos += 1;
+          mapaClientes[nomeCliente].totalGasto += valorPedido;
+        }
+      });
+
+      this.clientes = Object.values(mapaClientes);
       this.totalClientes = this.clientes.length;
+      this.cdr.detectChanges();
     });
   }
 }

@@ -3,42 +3,69 @@
   background-color: #f8fafc;
   box-sizing: border-box;
   min-height: 100vh;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.header-pagina { margin-bottom: 28px; }
-.titulo-pagina { font-size: 2rem; font-weight: 700; color: #1a202c; margin: 0 0 6px 0; }
-.subtitulo-pagina { font-size: 1rem; color: #718096; margin: 0; }
+.header-pagina {
+  margin-bottom: 28px;
+}
+
+.titulo-pagina {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 6px 0;
+}
+
+.subtitulo-pagina {
+  font-size: 1rem;
+  color: #718096;
+  margin: 0;
+}
 
 .card-total-clientes {
   background: white;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
   display: inline-flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 36px;
-  min-width: 260px;
+  margin-bottom: 32px;
+  min-width: 240px;
   border: 1px solid #edf2f7;
 }
 
 .badge-total-icone {
-  background-color: #e8f4fd;
-  color: #2196f3;
-  width: 52px;
-  height: 52px;
+  background-color: #ebf8ff;
+  color: #3182ce;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.label-total { display: block; color: #718096; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
-.valor-total { display: block; font-size: 2rem; color: #1a202c; margin-top: 2px; }
+.label-total {
+  display: block;
+  color: #718096;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.valor-total {
+  display: block;
+  font-size: 1.75rem;
+  color: #2d3748;
+  line-height: 1.2;
+  margin-top: 2px;
+}
 
 .grid-clientes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 24px;
 }
 
@@ -46,47 +73,129 @@
   background: white;
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.01);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
   border: 1px solid #edf2f7;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
-.cliente-perfil-row { display: flex; align-items: center; gap: 14px; }
+.cliente-perfil-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .avatar-inicial {
   background-color: #e6fffa;
   color: #319795;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.1rem;
   border: 1px solid #b2f5ea;
 }
 
-.cliente-nome { margin: 0; font-size: 1.15rem; color: #1a202c; font-weight: 600; }
-.cliente-id { color: #a0aec0; font-size: 0.8rem; font-family: monospace; }
-
-.container-financeiro-box {
-  background-color: #f8fafc;
-  border-radius: 12px;
-  padding: 14px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.cliente-nome {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #2d3748;
+  font-weight: 600;
 }
 
-.linha-financeira { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; }
-.financeiro-label { color: #718096; }
-.financeiro-valor { color: #1a202c; font-weight: 600; }
-.valor-verde { color: #38a169 !important; }
+.cliente-id {
+  color: #a0aec0;
+  font-size: 0.85rem;
+  font-family: monospace;
+}
 
-.footer-ultimo-pedido { border-top: 1px dashed #e2e8f0; padding-top: 14px; }
-.label-historico { display: block; color: #a0aec0; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
-.row-pedido-status { display: flex; align-items: center; justify-content: space-between; font-size: 0.95rem; }
-.numero-pedido-txt { color: #4a5568; font-weight: 500; }
-.status-badge-inline { font-weight: 600; font-size: 0.85rem; padding: 4px 10px; border-radius: 6px; background-color: #fffaf0; }
+.container-financeiro-box {
+  background-color: #f7fafc;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.linha-financeira {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.financeiro-label {
+  color: #718096;
+}
+
+.financeiro-valor {
+  color: #2d3748;
+  font-weight: 600;
+}
+
+.badge-pagamento {
+  color: #4a5568;
+  font-size: 0.85rem;
+  background: #edf2f7;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.borda-topo-financeira {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.valor-verde {
+  color: #38a169 !important;
+  font-size: 0.95rem;
+}
+
+.footer-ultimo-pedido {
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 12px;
+}
+
+.label-historico {
+  display: block;
+  color: #a0aec0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.row-pedido-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.numero-pedido-txt {
+  color: #4a5568;
+  font-weight: 500;
+}
+
+.status-badge-inline {
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background-color: #fffaf0;
+}
+
+.sem-pedidos {
+  text-align: center;
+  padding: 48px;
+  color: #a0aec0;
+  font-size: 1rem;
+}

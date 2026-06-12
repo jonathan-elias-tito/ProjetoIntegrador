@@ -3,7 +3,7 @@
   display: flex;
   min-height: 100vh;
   width: 100%;
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', sans-serif;
   background-color: #f8fafc;
   box-sizing: border-box;
 }
@@ -29,6 +29,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   margin: 0;
+  letter-spacing: -0.5px;
 }
 
 .brand-area span {
@@ -68,6 +69,11 @@
   gap: 10px;
   padding: 12px 8px;
   cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-sair-sidebar:hover {
+  opacity: 0.8;
 }
 
 /* Conteúdo Principal */
@@ -225,7 +231,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   transition: background 0.2s;
 }
 
@@ -233,12 +239,10 @@
   background: #006644;
 }
 
-/* ============================================================
-   ESTILOS DO AVISO DE EXPEDIENTE ENCERRADO (INTEGRADO AO CONTEÚDO)
-   ============================================================ */
+/* Aviso de Expediente Encerrado */
 .aviso-fechado-container {
   flex: 1;
-  margin-left: 260px;     /* Garante que o aviso não cubra a barra lateral preta */
+  margin-left: 260px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -265,7 +269,7 @@
 }
 
 .aviso-icone {
-  font-size: 4rem;
+  font-size: 3.5rem;
 }
 
 .aviso-card h2 {

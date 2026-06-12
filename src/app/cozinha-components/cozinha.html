@@ -2,24 +2,30 @@
 
   <div class="sidebar-esquerda">
     <div class="brand-area">
-      <h2>RestauranteApp</h2>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i class="bi bi-shop" style="font-size: 1.4rem; color: #00875a;"></i>
+        <h2 style="margin: 0;">RestauranteApp</h2>
+      </div>
       <span>Área da Cozinha</span>
     </div>
 
     <div class="nav-lista">
       <div class="nav-item-ativo">
-        <span>🍳</span> Cozinha
+        <i class="bi bi-fire" style="font-size: 1.1rem;"></i> Cozinha
       </div>
     </div>
 
-    <button (click)="logout()" class="btn-sair-sidebar">
-      <span>← Sair</span>
+    <button (click)="logout()" class="btn-sair-sidebar" style="color: #ff4d4d;">
+      <i class="bi bi-box-arrow-left" style="font-size: 1.2rem; color: #ff4d4d;"></i>
+      <span>Sair</span>
     </button>
   </div>
 
   <div *ngIf="expedienteEncerrado" class="aviso-fechado-container">
     <div class="aviso-card">
-      <div class="aviso-icone">🔒</div>
+      <div class="aviso-icone" style="color: #64748b;">
+        <i class="bi bi-lock-fill"></i>
+      </div>
       <h2>Expediente Encerrado!</h2>
       <p>O gerente fechou o caixa do restaurante e não há mais nenhum pedido pendente para a cozinha.</p>
     </div>
@@ -35,7 +41,9 @@
 
       <div class="kanban-coluna">
         <h3 class="coluna-titulo">
-          <span>📥 Recebimento</span>
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <i class="bi bi-download" style="color: #00875a;"></i> Recebimento
+          </span>
           <span class="badge-contador">{{ pedidosRecebidos.length }}</span>
         </h3>
 
@@ -54,21 +62,23 @@
           </div>
 
           <button (click)="comecarPreparar(ped.id)" class="btn-acao-cozinha">
-            <span>Aceitar Preparo →</span>
+            <span>Aceitar Preparo</span> <i class="bi bi-arrow-right"></i>
           </button>
         </div>
       </div>
 
       <div class="kanban-coluna">
         <h3 class="coluna-titulo">
-          <span>🔥 Preparação</span>
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <i class="bi bi-fire" style="color: #eab308;"></i> Preparação
+          </span>
           <span class="badge-contador">{{ pedidosPreparando.length }}</span>
         </h3>
 
         <div *ngFor="let ped of pedidosPreparando" class="card-pedido card-preparacao">
           <div class="card-linha-topo">
             <span class="pedido-numero">Pedido #{{ ped.numeroPedido }}</span>
-            <span>🔥</span>
+            <i class="bi bi-fire" style="color: #eab308; font-size: 1.1rem;"></i>
           </div>
           <div class="cliente-nome">{{ ped.nomeCliente }}</div>
 
@@ -80,21 +90,23 @@
           </div>
 
           <button (click)="finalizarPreparo(ped.id)" class="btn-acao-cozinha">
-            <span>Marcar Pronto ✓</span>
+            <span>Marcar Pronto</span> <i class="bi bi-check2-circle"></i>
           </button>
         </div>
       </div>
 
       <div class="kanban-coluna">
         <h3 class="coluna-titulo">
-          <span>🚀 Envio</span>
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <i class="bi bi-send" style="color: #3b82f6;"></i> Envio
+          </span>
           <span class="badge-contador">{{ pedidosProntos.length }}</span>
         </h3>
 
         <div *ngFor="let ped of pedidosProntos" class="card-pedido card-envio">
           <div class="card-linha-topo">
             <span class="pedido-numero">Pedido #{{ ped.numeroPedido }}</span>
-            <span>🚀</span>
+            <i class="bi bi-rocket-takeoff" style="color: #3b82f6; font-size: 1.1rem;"></i>
           </div>
           <div class="cliente-nome">{{ ped.nomeCliente }}</div>
 
@@ -109,16 +121,16 @@
             <div *ngIf="ped.tipoEntrega !== 'Entrega'">
               <span class="retirada-codigo">Balcão: {{ ped.numeroPedido }}7</span>
             </div>
-            <div *ngIf="ped.tipoEntrega === 'Entrega'" style="font-size: 0.75rem; color: #475569; text-align: center;">
-              📍 {{ ped.rua }}, {{ ped.numero }}
+            <div *ngIf="ped.tipoEntrega === 'Entrega'" style="font-size: 0.75rem; color: #475569; text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px;">
+              <i class="bi bi-geo-alt-fill" style="color: #ef4444;"></i> <span>{{ ped.rua }}, {{ ped.numero }}</span>
             </div>
           </div>
 
           <button *ngIf="ped.tipoEntrega === 'Entrega'" (click)="entregarParaMotoboy(ped.id)" class="btn-acao-cozinha">
-            <span>Despachar 🛵</span>
+            <span>Despachar</span> <i class="bi bi-scooter"></i>
           </button>
           <button *ngIf="ped.tipoEntrega !== 'Entrega'" (click)="despacharParaSalao(ped.id)" class="btn-acao-cozinha">
-            <span>Entregar Balcão 🏃</span>
+            <span>Entregar Balcão</span> <i class="bi bi-person-walking"></i>
           </button>
         </div>
       </div>

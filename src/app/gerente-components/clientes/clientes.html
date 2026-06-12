@@ -1,54 +1,56 @@
-<div style="padding: 24px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8f9fa; min-height: 100vh;">
+<div class="conteudo-principal">
 
-  <div style="margin-bottom: 24px;">
-    <h1 style="margin: 0; font-size: 1.85rem; color: #1a202c; font-weight: 600;">Clientes</h1>
-    <p style="margin: 4px 0 0 0; color: #718096; font-size: 0.95rem;">Visualização de pedidos dos clientes</p>
+  <div class="header-pagina">
+    <h1 class="titulo-pagina">Clientes</h1>
+    <p class="subtitulo-pagina">Visualização de pedidos dos clientes</p>
   </div>
 
-  <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); display: inline-flex; align-items: center; gap: 16px; margin-bottom: 32px; min-width: 240px; border: 1px solid #edf2f7;">
-    <div style="background-color: #ebf8ff; color: #3182ce; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+  <div class="card-total-clientes">
+    <div class="badge-total-icone">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
     </div>
     <div>
-      <span style="display: block; color: #718096; font-size: 0.85rem; font-weight: 500; text-transform: uppercase; tracking: 0.5px;">Total de Clientes</span>
-      <strong style="display: block; font-size: 1.75rem; color: #2d3748; line-height: 1.2;">{{ totalClientes }}</strong>
+      <span class="label-total">Total de Clientes Ativos</span>
+      <strong class="valor-total">{{ totalClientes }}</strong>
     </div>
   </div>
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
+  <div class="grid-clientes">
 
-    <div *ngFor="let cliente of clientes" style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid #edf2f7; display: flex; flex-direction: column; gap: 16px;">
+    <div *ngFor="let cliente of clientes" class="card-cliente-box">
 
-      <div style="display: flex; align-items: center; gap: 14px;">
-        <div style="background-color: #e6fffa; color: #319795; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.1rem; border: 1px solid #b2f5ea;">
+      <div class="cliente-perfil-row">
+        <div class="avatar-inicial">
           {{ cliente.inicial }}
         </div>
         <div>
-          <h3 style="margin: 0; font-size: 1.1rem; color: #2d3748; font-weight: 600;">{{ cliente.nome }}</h3>
-          <span style="color: #a0aec0; font-size: 0.85rem; font-family: monospace;">ID: {{ cliente.id }}</span>
+          <h3 class="cliente-nome">{{ cliente.nome }}</h3>
+          <span class="cliente-id">Ref: {{ cliente.id }}</span>
         </div>
       </div>
 
-      <div style="background-color: #f7fafc; border-radius: 8px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
-          <span style="color: #718096; display: flex; align-items: center; gap: 6px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-            Total de pedidos:
-          </span>
-          <strong style="color: #2d3748;">{{ cliente.totalPedidos }}</strong>
+      <div class="container-financeiro-box">
+        <div class="linha-financeira">
+          <span class="financeiro-label">📦 Total de pedidos:</span>
+          <strong class="financeiro-valor">{{ cliente.totalPedidos }}</strong>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
-          <span style="color: #718096;">Total gasto:</span>
-          <strong style="color: #38a169; font-size: 0.95rem;">R$ {{ cliente.totalGasto | number:'1.2-2' }}</strong>
+        <div class="linha-financeira">
+          <span class="financeiro-label">💳 Meio de Pagamento:</span>
+          <strong class="badge-pagamento">{{ cliente.formaPagamento }}</strong>
+        </div>
+
+        <div class="linha-financeira borda-topo-financeira">
+          <span class="financeiro-label">💰 Total gasto acumulado:</span>
+          <strong class="financeiro-valor valor-verde">R$ {{ cliente.totalGasto | number:'1.2-2' }}</strong>
         </div>
       </div>
 
-      <div style="border-top: 1px dashed #e2e8f0; padding-top: 12px;">
-        <span style="display: block; color: #a0aec0; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 6px; font-weight: 600;">Últimos pedidos:</span>
-        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem;">
-          <span style="color: #4a5568; font-weight: 500;">{{ cliente.ultimoPedido.numero }}</span>
-          <span [style.color]="cliente.ultimoPedido.corStatus" style="font-weight: 600; font-size: 0.85rem; padding: 2px 8px; border-radius: 4px; background-color: #fffaf0;">
+      <div class="footer-ultimo-pedido">
+        <span class="label-historico">Monitoramento de Vínculo:</span>
+        <div class="row-pedido-status">
+          <span class="numero-pedido-txt">Último: {{ cliente.ultimoPedido.numero }}</span>
+          <span [style.color]="cliente.ultimoPedido.corStatus" class="status-badge-inline">
             • {{ cliente.ultimoPedido.status }}
           </span>
         </div>
@@ -57,4 +59,9 @@
     </div>
 
   </div>
+
+  <div *ngIf="clientes.length === 0" class="sem-pedidos">
+    <p>Nenhum histórico de cliente identificado nos pedidos de hoje.</p>
+  </div>
+
 </div>
