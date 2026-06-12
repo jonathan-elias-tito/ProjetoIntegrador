@@ -1,35 +1,78 @@
-<div class="container-selecao" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; background-color: #1a1a1a; color: white; font-family: sans-serif; width: 100%;">
+<div class="container-selecao">
+  <div *ngIf="!cargoSelecionado" class="conteudo-principal">
+    <div class="logo-header">
+      <span class="emoji-logo">🍽️</span>
+      <h1>RestauranteApp</h1>
+      <p>Clique em uma das opções abaixo para acessar o sistema</p>
+    </div>
 
-  <div style="text-align: center; margin-bottom: 40px;">
-    <h1 style="font-size: 2.5rem; margin-bottom: 10px; color: white;">🍽️ RestauranteApp</h1>
-    <p style="color: #aaa; margin: 0;">Clique em uma das opções abaixo para acessar o sistema</p>
+    <div class="grid-opcoes">
+      <div class="card-opcao dono" (click)="abrirFormulario('dono')">
+        <div class="icone-card">👑</div>
+        <h2>Dono</h2>
+        <p>Painel de gestão</p>
+      </div>
+
+      <div class="card-opcao cliente" (click)="abrirFormulario('cliente')">
+        <div class="icone-card">🛒</div>
+        <h2>Cliente</h2>
+        <p>Faça seu pedido</p>
+      </div>
+
+      <div class="card-opcao cozinha" (click)="abrirFormulario('cozinha')">
+        <div class="icone-card">🍳</div>
+        <h2>Cozinha</h2>
+        <p>Tela de preparo</p>
+      </div>
+
+      <div class="card-opcao entregador" (click)="abrirFormulario('entregador')">
+        <div class="icone-card">🏍️</div>
+        <h2>Entregador</h2>
+        <p>Aceite entregas</p>
+      </div>
+    </div>
   </div>
 
-  <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; max-width: 1000px; padding: 20px; box-sizing: border-box;">
+  <div *ngIf="cargoSelecionado" class="container-formulario">
+    <div class="card-formulario">
+      <button class="btn-voltar" (click)="fecharFormulario()">⬅ Voltar</button>
 
-    <div (click)="navegarPara('dono')" style="cursor: pointer; background-color: #00875a; width: 200px; height: 200px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; box-sizing: border-box;">
-      <span style="font-size: 2.5rem; margin-bottom: 10px;">👑</span>
-      <h2 style="margin: 0; font-size: 1.4rem; color: white;">Dono</h2>
-      <p style="font-size: 0.85rem; margin: 5px 0 0 0; color: #e6f4ea;">Painel de gestão</p>
+      <div class="formulario-header">
+        <h2>Acesso como {{ cargoSelecionado | titlecase }}</h2>
+        <p>{{ modoCadastro ? 'Crie sua nova conta para continuar' : 'Entre com suas credenciais cadastrais' }}</p>
+      </div>
+
+      <form (ngSubmit)="submeter()" #authForm="ngForm">
+        <div class="grupo-input" *ngIf="modoCadastro">
+          <label for="nome">Nome Completo</label>
+          <input type="text" id="nome" name="nome" [(ngModel)]="nome" placeholder="Digite seu nome completo" required />
+        </div>
+
+        <div class="grupo-input">
+          <label for="email">E-mail corporativo ou pessoal</label>
+          <input type="email" id="email" name="email" [(ngModel)]="email" placeholder="seu-email@exemplo.com" required />
+        </div>
+
+        <div class="grupo-input">
+          <label for="senha">Senha de Acesso</label>
+          <input type="password" id="senha" name="senha" [(ngModel)]="senha" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" class="btn-enviar">
+          {{ modoCadastro ? 'Finalizar Cadastro' : 'Entrar no Sistema' }}
+        </button>
+      </form>
+
+      <div class="alternador-modo">
+        <p *ngIf="!modoCadastro">
+          Não possui cadastro nesta aba?
+          <span class="link-acao" (click)="alternarModo()">Cadastre-se aqui</span>
+        </p>
+        <p *ngIf="modoCadastro">
+          Já possui uma conta registrada?
+          <span class="link-acao" (click)="alternarModo()">Ir para o Login</span>
+        </p>
+      </div>
     </div>
-
-    <div (click)="navegarPara('cliente')" style="cursor: pointer; background-color: #0052cc; width: 200px; height: 200px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; box-sizing: border-box;">
-      <span style="font-size: 2.5rem; margin-bottom: 10px;">🛒</span>
-      <h2 style="margin: 0; font-size: 1.4rem; color: white;">Cliente</h2>
-      <p style="font-size: 0.85rem; margin: 5px 0 0 0; color: #deebff;">Faça seu pedido</p>
-    </div>
-
-    <div (click)="navegarPara('cozinha')" style="cursor: pointer; background-color: #de350b; width: 200px; height: 200px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; box-sizing: border-box;">
-      <span style="font-size: 2.5rem; margin-bottom: 10px;">👨‍🍳</span>
-      <h2 style="margin: 0; font-size: 1.4rem; color: white;">Cozinha</h2>
-      <p style="font-size: 0.85rem; margin: 5px 0 0 0; color: #ffebe6;">Tela de preparo</p>
-    </div>
-
-    <div (click)="navegarPara('entregador')" style="cursor: pointer; background-color: #5243aa; width: 200px; height: 200px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; box-sizing: border-box;">
-      <span style="font-size: 2.5rem; margin-bottom: 10px;">🏍️</span>
-      <h2 style="margin: 0; font-size: 1.4rem; color: white;">Entregador</h2>
-      <p style="font-size: 0.85rem; margin: 5px 0 0 0; color: #eae6ff;">Aceite entregas</p>
-    </div>
-
   </div>
 </div>

@@ -16,16 +16,21 @@ interface Cliente {
   totalGasto: number;
   ultimoPedido: PedidoCliente;
   formaPagamento: string;
+  // 🌟 ADICIONADO: Propriedades exatas mapeadas para o seu HTML antigo
+  meioPagamento: string;
+  ultimoPedidoCodigo: string;
+  temPedidoAtivo: boolean;
+  statusVinculo: string;
 }
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './clientes.html', // ✨ CORRIGIDO: Apontando para o HTML de clientes
-  styleUrls: ['./clientes.css']   // ✨ CORRIGIDO: Apontando para o CSS de clientes
+  templateUrl: './clientes.html',
+  styleUrls: ['./clientes.css']
 })
-export class ClientesComponent implements OnInit, OnDestroy { // ✨ Exportação garantida para o app.routes.ts
+export class ClientesComponent implements OnInit, OnDestroy {
   private firestore: Firestore = inject(Firestore);
   private cdr = inject(ChangeDetectorRef);
 
@@ -53,15 +58,18 @@ export class ClientesComponent implements OnInit, OnDestroy { // ✨ Exportaçã
         if (docSnap.exists()) {
           const dados = docSnap.data();
 
-          // Captura flexível do nome do cliente
           const nomeCliente = dados['nomeCompleto'] || dados['cliente'] || dados['nomeCliente'] || 'Cliente Anônimo';
           const valorPedido = Number(dados['total'] || dados['valorTotal'] || 0);
 
+          // Tratamento de Status e Cores das Badges
           const statusRaw = (dados['status'] || 'recebido').toLowerCase().trim();
           let statusFormatado = 'Aguardando';
-          let corBadge = '#dd6b20';
+          let corBadge = '#0056cc';
 
-          if (statusRaw === 'preparando') {
+          if (statusRaw === 'recebido') {
+            statusFormatado = 'Recebido';
+            corBadge = '#0056cc';
+          } else if (statusRaw === 'preparando') {
             statusFormatado = 'Em Preparação';
             corBadge = '#dd6b20';
           } else if (statusRaw === 'pronto') {
@@ -69,7 +77,11 @@ export class ClientesComponent implements OnInit, OnDestroy { // ✨ Exportaçã
             corBadge = '#38a169';
           }
 
-          const pagamento = dados['formaPagamento'] || dados['pagamento'] || 'Não Informado';
+          const pagamento = dados['formaPagamento'] || dados['pagamento'] || 'NÃO INFORMADO';
+          const numPedidoReal = dados['numeroPedido'] || docSnap.id.substring(0, 4).toUpperCase();
+
+          // Define se o cliente tem um pedido rolando no dia
+          const pedidoAtivo = statusRaw !== 'entregue' && statusRaw !== 'finalizado';
 
           if (!mapaClientes[nomeCliente]) {
             mapaClientes[nomeCliente] = {
@@ -79,12 +91,28 @@ export class ClientesComponent implements OnInit, OnDestroy { // ✨ Exportaçã
               totalPedidos: 0,
               totalGasto: 0,
               ultimoPedido: {
-                numero: `#${docSnap.id.substring(0, 4).toUpperCase()}`,
+                numero: `#${numPedidoReal}`,
                 status: statusFormatado,
                 corStatus: corBadge
               },
-              formaPagamento: pagamento
+              formaPagamento: pagamento,
+              // Mapeamentos para as variáveis reclamadas no erro do HTML:
+              meioPagamento: pagamento,
+              ultimoPedidoCodigo: numPedidoReal,
+              temPedidoAtivo: pedidoAtivo,
+              statusVinculo: statusFormatado
             };
+          } else {
+            // Se o cliente já está no mapa, atualiza os dados com base no pedido mais recente encontrado
+            mapaClientes[nomeCliente].ultimoPedido = {
+              numero: `#${numPedidoReal}`,
+              status: statusFormatado,
+              corStatus: corBadge
+            };
+            mapaClientes[nomeCliente].meioPagamento = pagamento;
+            mapaClientes[nomeCliente].ultimoPedidoCodigo = numPedidoReal;
+            mapaClientes[nomeCliente].temPedidoAtivo = pedidoAtivo || mapaClientes[nomeCliente].temPedidoAtivo;
+            mapaClientes[nomeCliente].statusVinculo = statusFormatado;
           }
 
           mapaClientes[nomeCliente].totalPedidos += 1;
@@ -94,6 +122,7 @@ export class ClientesComponent implements OnInit, OnDestroy { // ✨ Exportaçã
 
       this.clientes = Object.values(mapaClientes);
       this.totalClientes = this.clientes.length;
+
       this.cdr.detectChanges();
     });
   }

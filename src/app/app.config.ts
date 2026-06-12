@@ -1,8 +1,10 @@
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core'; // 🔥 CORRIGIDO AQUI
+import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
+// 🌟 ADICIONADO: Importações do módulo de Autenticação do Firebase
+import { getAuth, provideAuth } from '@angular/fire/auth';
 
 const firebaseConfig = {
   apiKey: "AIzaSyAjsbx_Bf65onzyTBr-92JB3iurcLyf5Tg",
@@ -16,11 +18,14 @@ const firebaseConfig = {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    // 🔥 CORRIGIDO AQUI TAMBÉM: Usando o nome atualizado e oficial do Angular
+    // 🌟 MANTIDO: Sua detecção de mudanças Zoneless oficial
     provideZonelessChangeDetection(),
 
     provideRouter(routes),
     provideFirebaseApp(() => initializeApp(firebaseConfig)),
-    provideFirestore(() => getFirestore())
+    provideFirestore(() => getFirestore()),
+
+    // 🌟 INJETADO AQUI: O provedor de Auth para matar o erro NG0201 de vez
+    provideAuth(() => getAuth())
   ]
 };

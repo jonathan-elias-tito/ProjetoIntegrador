@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './services/auth.guard';
 
 // 1. TELA DE SELEÇÃO INICIAL
 import { SelecaoAcessosComponent } from './selecao-acessos/selecao-acessos';
@@ -26,15 +27,15 @@ export const routes: Routes = [
   { path: '', redirectTo: 'selecao', pathMatch: 'full' },
   { path: 'selecao', component: SelecaoAcessosComponent },
 
-  // ÁREA DO CLIENTE
+  // ÁREA DO CLIENTE (ACESSO LIVRE)
   { path: 'cliente/cardapio', component: CardapioClienteComponent },
   { path: 'cliente/carrinho', component: CarrinhoClienteComponent },
   { path: 'cliente/pedidos', component: PedidosClienteComponent },
 
-  // COZINHA OPERACIONAL
+  // COZINHA OPERACIONAL (ACESSO LIVRE)
   { path: 'cozinha-tela', component: CozinhaComponent },
 
-  // 🛵 ÁREA DO ENTREGADOR COM SUB-ROTAS INTEGRADAS
+  // ÁREA DO ENTREGADOR (ACESSO LIVRE)
   {
     path: 'entregador-tela',
     component: EntregadoresOperacionalComponent,
@@ -45,13 +46,13 @@ export const routes: Routes = [
     ]
   },
 
-  // ÁREA ADMINISTRATIVA DO DONO
-  { path: 'dashboard', component: DashboardComponent },
-  { path: 'estoque', component: EstoqueComponent },
-  { path: 'cardapio', component: CardapioComponent },
-  { path: 'clientes', component: ClientesComponent },
-  { path: 'cozinha', component: CozinhaGerente },
-  { path: 'entregadores', component: EntregadoresGerente },
+  // ÁREA ADMINISTRATIVA DO DONO (PROTEGIDA)
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard(['dono'])] },
+  { path: 'estoque', component: EstoqueComponent, canActivate: [authGuard(['dono'])] },
+  { path: 'cardapio', component: CardapioComponent, canActivate: [authGuard(['dono'])] },
+  { path: 'clientes', component: ClientesComponent, canActivate: [authGuard(['dono'])] }, // 🌟 Voltou ao normal
+  { path: 'cozinha', component: CozinhaGerente, canActivate: [authGuard(['dono'])] },
+  { path: 'entregadores', component: EntregadoresGerente, canActivate: [authGuard(['dono'])] },
 
   { path: '**', redirectTo: 'selecao' }
 ];
