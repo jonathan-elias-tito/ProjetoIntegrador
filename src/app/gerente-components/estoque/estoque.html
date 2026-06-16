@@ -1,14 +1,14 @@
 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
   <div>
-    <h1 style="margin: 0; font-size: 2.2rem; font-weight: 700; color: #111;">Estoque</h1>
-    <p style="margin: 5px 0 0 0; color: #666; font-size: 1.1rem;">Gerencie os produtos do estoque</p>
+    <h1 style="margin: 0; font-size: 2.2rem; font-weight: 700; color: #111; margin-left: 265px">Estoque</h1>
+    <p style="margin: 5px 0 0 0; color: #666; font-size: 1.1rem; margin-left: 265px">Gerencie os produtos do estoque</p>
   </div>
-  <button *ngIf="!exibindoFormulario" (click)="abrirFormularioNovo()" style="background-color: #00a86b; color: white; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+  <button *ngIf="!exibindoFormulario" (click)="abrirFormularioNovo()" style="background-color: #00a86b; color: white; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 10px; margin-right: 10px;">
     <span style="font-size: 1.3rem; line-height: 1;">+</span> Adicionar Produto
   </button>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; width: 100%; font-family: 'Segoe UI', Roboto, sans-serif;" *ngIf="!exibindoFormulario">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; width: 70%; font-family: 'Segoe UI', Roboto, sans-serif; margin-left: 265px; margin-bottom: 20px;" *ngIf="!exibindoFormulario">
   <div *ngFor="let item of listaEstoque"
        [ngStyle]="{
          'background-color': item.quantidade <= 5 ? '#fff5f5' : (item.quantidade <= 15 ? '#fffbeb' : '#f0fdf4'),
