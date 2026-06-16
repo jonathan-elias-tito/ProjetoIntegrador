@@ -4,6 +4,7 @@
   box-sizing: border-box;
   min-height: 100vh;
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin-left: 260px;
 }
 
 .header-pagina {
