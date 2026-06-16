@@ -1,1 +1,29 @@
 /* You can add global styles to this file, and also import other style files */
+body {
+    margin: 0px;
+}
+
+.oi {
+    margin-left: 280px;
+    margin-right: 10px;
+}
+
+.o {
+    margin-left: 290px;
+}
+
+.movi {
+    color: white;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 1rem;
+}
+.movi:hover{
+    transform: translateX(4px);
+    
+}
