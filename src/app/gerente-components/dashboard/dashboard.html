@@ -1,4 +1,3 @@
-
 <div class="dashboard-container">
 
   <div class="dashboard-header">
@@ -71,8 +70,45 @@
 
   </div>
 
-  <div class="details-layout-grid">
+  <div class="ranking-block-card" style="width: 100%; margin: 20px 0; padding: 20px; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+    <h3 class="block-title" style="color: #1e293b; font-size: 16px; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+      📦 Controle de Entrega ao Cliente (Mesa / Balcão)
+    </h3>
 
+    <div class="ranking-list" *ngIf="pedidosPainel.length > 0; else semPedidos">
+      <div class="ranking-item" *ngFor="let ped of pedidosPainel" style="display: flex; justify-content: space-between; align-items: center; padding: 14px; border-bottom: 1px solid #f1f5f9;">
+
+        <div class="item-left-side" style="display: flex; flex-direction: column; gap: 4px;">
+          <span class="item-name" style="font-weight: 700; color: #1e293b; font-size: 14px;">
+            #{{ ped.numero }} - {{ ped.cliente }}
+          </span>
+          <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; width: fit-content; background-color: #f1f5f9; color: #475569; text-transform: uppercase;">
+            📍 {{ ped.tipo }}
+          </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <span style="font-weight: 700; color: #1e293b; font-size: 14px;">R$ {{ ped.total.toFixed(2) }}</span>
+
+          <span [ngStyle]="{
+            'color': (ped.status === 'finalizado' || ped.status === 'entregue' || ped.status === 'concluído' || ped.status === 'concluido') ? '#16a34a' : '#d97706',
+            'background-color': (ped.status === 'finalizado' || ped.status === 'entregue' || ped.status === 'concluído' || ped.status === 'concluido') ? '#dcfce7' : '#fef3c7'
+          }" style="font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.3px;">
+            • {{ (ped.status === 'finalizado' || ped.status === 'entregue' || ped.status === 'concluído' || ped.status === 'concluido') ? 'Finalizado' : 'Em Preparo' }}
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <ng-template #semPedidos>
+      <div style="color: #94a3b8; text-align: center; padding: 30px 10px; font-size: 14px; font-weight: 500;">
+        Nenhum pedido de Salão ou Retirada ativo na data de hoje.
+      </div>
+    </ng-template>
+  </div>
+
+  <div class="details-layout-grid">
     <div class="rankings-wrapper">
 
       <div class="ranking-block-card">
@@ -114,7 +150,6 @@
     </div>
 
     <div class="visuals-wrapper">
-
       <div class="chart-container-card">
         <div class="chart-vertical-axis">
           <span>Max</span>
@@ -164,6 +199,5 @@
       </div>
 
     </div>
-
   </div>
 </div>

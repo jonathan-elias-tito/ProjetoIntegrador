@@ -253,18 +253,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
       let fatEntrega = 0; let fatSalao = 0; let fatRetirada = 0;
       const contagemPratos: { [key: string]: { qtd: number, totalR$: number } } = {};
 
-      // Lista temporária para reconstruir o painel de Salão e Retirada atualizado
       const tempPedidosPainel: any[] = [];
 
       snapshot.forEach(docSnap => {
         const p = docSnap.data();
 
-        // Normalização das strings de status de pedido e pagamento
         const statusPedido = (p['status'] || '').toString().toLowerCase().trim();
         const statusPagamento = (p['pago'] || p['pagamentoStatus'] || p['formaPagamento'] || '').toString().toLowerCase().trim();
         const tipo = (p['tipoPedido'] || p['tipoEntrega'] || '').toString().toLowerCase().trim();
 
-        // Alimenta a listagem do Gerente para Salão e Retirada
         if (tipo === 'salão' || tipo === 'salao' || tipo === 'retirada') {
           tempPedidosPainel.push({
             id: docSnap.id,
@@ -276,7 +273,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
           });
         }
 
-        // Condicional unificada de validação financeira e de fluxo para o faturamento do Dashboard
         const esValidoParaFaturamento =
           statusPedido === 'entregue' ||
           statusPedido === 'finalizado' ||
@@ -309,10 +305,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
           const itensPedido = p['itens'] || [];
           if (Array.isArray(itensPedido)) {
             itensPedido.forEach((item: any) => {
-              let nomePrato = item.nome || item.produtoNome || p['nomePrato'] || p['titulo'] || item.titulo || 'Novo Prato';
+              // Busca os nomes personalizados definidos no cadastro de lanches
+              let nomePrato = item.nome || item.nomeLanche || item.produtoNome || item.titulo || p['nomePrato'] || p['titulo'] || 'Lanche Personalizado';
 
               if (typeof nomePrato === 'string' && nomePrato.trim() === '') {
-                nomePrato = 'Novo Prato';
+                nomePrato = 'Lanche Personalizado';
               }
 
               const qtdPrato = parseInt(item.quantidade || item.qtd || 1);
@@ -329,7 +326,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }
       });
 
-      // Atualiza a propriedade pública para o HTML ler as linhas de Salão/Retirada
       this.pedidosPainel = tempPedidosPainel;
 
       this.qtdEntrega = contEntrega;
@@ -381,15 +377,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.pratosMenosVendidos = [...listaOrdenada].reverse().slice(0, 3);
 
       this.pratosPerformance = listaOrdenada.slice(0, 5);
+
+      // LINHA DA BARRA DE GRÁFICOS TOTALMENTE CORRIGIDA SEM O ERRO DO COMPILADOR ANGULAR
       this.arrayGraficoBarras = this.pratosPerformance.map(item => ({
         ...item,
         alturaPercentual: listaOrdenada.length > 0 ? (item.quantidade / Math.max(...listaOrdenada.map(o => o.quantidade))) * 100 : 0
       }));
+
       this.maxVendasGrafico = listaOrdenada.length > 0 ? Math.max(...listaOrdenada.map(o => o.quantidade)) : 1;
 
       this.custosDetalhados = [
         { categoria: 'Funcionários', valor: this.custoFuncionarios },
-        { categoria: 'Luz / Energia', strokeColor: '', valor: this.custoLuz },
+        { categoria: 'Luz / Energia', valor: this.custoLuz },
         { categoria: 'Água', valor: this.custoAgua },
         { categoria: 'Impostos', valor: this.custoImpostos }
       ];

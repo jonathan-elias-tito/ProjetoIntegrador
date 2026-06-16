@@ -1,116 +1,188 @@
 <div class="painel-container">
 
-  <div class="painel-header">
+  <div class="painel-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <div class="header-titulos">
-      <h1>Cardápio</h1>
-      <p>Gerencie os pratos do cardápio</p>
+      <h1 style="font-size: 28px; font-weight: bold; margin: 0;">Cardápio</h1>
+      <p style="color: #64748b; margin: 5px 0 0 0;">Gerenciar os pratos do cardápio</p>
     </div>
-    <button (click)="abrirFormularioNovo()" class="btn-novo">
-      + Criar Novo Prato
+    <button (click)="abrirFormularioNovo()" class="btn-novo" style="background: #00a86b; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+      {{ textoBotaoCadastro }}
     </button>
   </div>
 
-  <div class="grid-dono">
-    <div *ngFor="let p of listaPratos" class="card-dono">
+  <div class="abas-container" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 25px;">
+    <div class="lista-abas" style="display: flex; gap: 10px; overflow-x: auto; flex: 1; padding-bottom: 5px;">
+      <button *ngFor="let aba of abasDisponiveis"
+              (click)="selecionarAba(aba)"
+              [style.background]="abaSelecionada === aba ? '#16a34a' : '#f1f5f9'"
+              [style.color]="abaSelecionada === aba ? '#fff' : '#475569'"
+              style="border: none; padding: 8px 20px; border-radius: 20px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.2s; font-size: 14px;">
+        {{ aba }}
+      </button>
+    </div>
 
-      <img [src]="obterCaminhoImagem(p.imagem)" class="foto-dono" alt="{{ p.nome }}">
-
-      <div class="detalhes-dono">
-        <h4>{{ p.nome }}</h4>
-
-        <p class="descricao-prato-preview" *ngIf="p.descricao"><em>{{ p.descricao }}</em></p>
-
-        <p class="label-ingredientes">Ingredientes:</p>
-        <div class="tags-ingredientes">
-          <ng-container *ngIf="p.ingredientes && p.ingredientes.length > 0; else semIngredientes">
-            <span *ngFor="let ing of p.ingredientes" class="tag-ing">
-              {{ ing.nome }} ({{ ing.quantidade }} g)
-            </span>
-          </ng-container>
-          <ng-template #semIngredientes>
-            <span class="tag-ing">Nenhum ingrediente cadastrado</span>
-          </ng-template>
-        </div>
-
-        <div class="valores-dono">
-          <div class="linha-valor">
-            <span>Custo:</span>
-            <strong>{{ p.custo | currency:'BRL' }}</strong>
-          </div>
-          <div class="linha-valor">
-            <span>Preço:</span>
-            <strong class="texto-verde">{{ p.preco | currency:'BRL' }}</strong>
-          </div>
-          <div class="linha-valor">
-            <span>Margem:</span>
-            <strong>{{ p.margem || '30%' }}</strong>
-          </div>
-        </div>
-
-        <div class="botoes-dono-card">
-          <button (click)="abrirFormularioEdicao(p)" class="btn-editar-card">Editar</button>
-          <button (click)="deletarPrato(p.id)" class="btn-excluir-card">Excluir</button>
-        </div>
-      </div>
+    <div *ngIf="abaSelecionada !== 'Todos'" style="display: flex; gap: 5px; white-space: nowrap;">
+      <button (click)="renomearAbaAtual()" style="background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 20px; cursor: pointer; color: #475569; font-size: 13px; font-weight: 600;">
+        ✏️ Editar Nome
+      </button>
+      <button (click)="deletarAbaAtual()" style="background: #fee2e2; border: none; padding: 8px 14px; border-radius: 20px; cursor: pointer; color: #ef4444; font-size: 13px; font-weight: 600;">
+        🗑️ Deletar Aba
+      </button>
     </div>
   </div>
 
-  <div *ngIf="exibindoFormulario" class="modal-overlay">
-    <div class="modal-conteudo">
-      <h2>{{ modoEdicao ? 'Editar Prato' : 'Criar Prato' }}</h2>
+  <ng-container *ngIf="abaSelecionada === 'Todos'">
+    <div *ngFor="let grupo of categoriasAgrupadas" style="margin-bottom: 40px; width: 100%;">
 
-      <div class="campo-grupo">
-        <label>Nome do Prato</label>
-        <input type="text" TYPE="text" [(ngModel)]="pratoEmEdicao.nome" placeholder="Digite o nome do prato">
+      <h2 style="text-align: left; margin: 0 0 15px 5px; color: #1e293b; font-size: 24px; border-left: 4px solid #16a34a; padding-left: 10px; font-weight: bold;">
+        {{ grupo.categoria }}
+      </h2>
+
+      <div class="grid-dono">
+        <div *ngFor="let p of grupo.pratos" class="card-dono">
+          <img [src]="obterCaminhoImagem(p.imagem)" class="foto-dono" alt="Imagem do prato">
+
+          <div class="detalhes-dono">
+            <div>
+              <h4>{{ p.nome }}</h4>
+
+              <div class="ingredientes-container" style="margin: 10px 0;">
+                <p style="font-size: 13px; color: #64748b; margin: 0 0 5px 0;">Ingredientes:</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <span *ngFor="let ing of p.ingredientes" style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                    {{ ing.nome }} ({{ ing.quantidade }}g)
+                  </span>
+                </div>
+              </div>
+
+              <p class="desc">{{ p.descricao }}</p>
+            </div>
+
+            <div>
+              <div class="valores-dono">
+                <div class="linha-valor"><span>Custo:</span><strong>{{ p.custo | currency:'BRL' }}</strong></div>
+                <div class="linha-valor"><span>Preço:</span><strong class="texto-verde">{{ p.preco | currency:'BRL' }}</strong></div>
+                <div class="linha-valor"><span>Margem:</span><strong>{{ p.margem }}</strong></div>
+              </div>
+
+              <div class="botoes-dono-card">
+                <button (click)="abrirFormularioEdicao(p)" class="btn-editar-card">Editar</button>
+                <button (click)="deletarPrato(p.id)" class="btn-excluir-card">Excluir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="abaSelecionada !== 'Todos'">
+    <div class="grid-dono">
+      <div *ngFor="let p of pratosFiltrados" class="card-dono">
+        <img [src]="obterCaminhoImagem(p.imagem)" class="foto-dono" alt="Imagem do prato">
+
+        <div class="detalhes-dono">
+          <div>
+            <h4>{{ p.nome }}</h4>
+
+            <div class="ingredientes-container" style="margin: 10px 0;">
+              <p style="font-size: 13px; color: #64748b; margin: 0 0 5px 0;">Ingredientes:</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <span *ngFor="let ing of p.ingredientes" style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                  {{ ing.nome }} ({{ ing.quantidade }}g)
+                </span>
+              </div>
+            </div>
+
+            <p class="desc">{{ p.descricao }}</p>
+          </div>
+
+          <div>
+            <div class="valores-dono">
+              <div class="linha-valor"><span>Custo:</span><strong>{{ p.custo | currency:'BRL' }}</strong></div>
+              <div class="linha-valor"><span>Preço:</span><strong class="texto-verde">{{ p.preco | currency:'BRL' }}</strong></div>
+              <div class="linha-valor"><span>Margem:</span><strong>{{ p.margem }}</strong></div>
+            </div>
+
+            <div class="botoes-dono-card">
+              <button (click)="abrirFormularioEdicao(p)" class="btn-editar-card">Editar</button>
+              <button (click)="deletarPrato(p.id)" class="btn-excluir-card">Excluir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <div *ngIf="exibindoFormulario" class="modal-overlay" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+    <div class="modal-conteudo" style="max-width: 500px; width: 90%; max-height: 85vh; overflow-y: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; flex-direction: column; gap: 15px;">
+
+      <h2 style="margin-top: 0; margin-bottom: 10px;">{{ modoEdicao ? 'Editar' : 'Cadastrar' }} Item</h2>
+
+      <div class="campo-grupo" style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px dashed #cbd5e1;">
+        <label style="font-weight: bold; display: block; margin-bottom: 8px;">Vincular à Aba (Categoria)</label>
+        <div style="display: flex; gap: 8px;">
+          <select [(ngModel)]="pratoEmEdicao.categoria" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: white;">
+            <option *ngFor="let aba of abasDisponiveis" [value]="aba" [disabled]="aba === 'Todos'">{{ aba }}</option>
+          </select>
+          <input type="text" #novaAba placeholder="Nova Aba" style="width: 120px; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+          <button type="button" (click)="criarNovaAbaDireto(novaAba.value); novaAba.value = ''" style="background: #3b82f6; color: white; border: none; padding: 0 15px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+            + Cadastrar Aba
+          </button>
+        </div>
       </div>
 
       <div class="campo-grupo">
-        <label>Descrição do Prato (Aparece para o Cliente)</label>
-        <textarea [(ngModel)]="pratoEmEdicao.descricao" placeholder="Ex: Hambúrguer blend artesanal, queijo cheddar..." rows="2"></textarea>
+        <label style="font-weight: 600; display: block; margin-bottom: 4px;">Nome do Prato</label>
+        <input type="text" [(ngModel)]="pratoEmEdicao.nome" placeholder="Digite o nome do prato" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box;">
       </div>
 
       <div class="campo-grupo">
-        <label>URL da Imagem (Pasta Assets)</label>
-        <input type="text" [(ngModel)]="pratoEmEdicao.imagem" list="sugestoesImagens" placeholder="assets/">
-        <datalist id="sugestoesImagens">
-          <option *ngFor="let img of imagensAssets" [value]="img"></option>
+        <label style="font-weight: 600; display: block; margin-bottom: 4px;">Descrição do Prato</label>
+        <textarea [(ngModel)]="pratoEmEdicao.descricao" rows="2" placeholder="Ex: Hambúrguer blend artesanal, queijo cheddar..." style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; resize: vertical;"></textarea>
+      </div>
+
+      <div class="campo-grupo">
+        <label style="font-weight: 600; display: block; margin-bottom: 4px;">Caminho da Imagem</label>
+        <input type="text" [(ngModel)]="pratoEmEdicao.imagem" list="fotosImagens" placeholder="assets/NomeDoArquivo.jpg" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box;">
+        <datalist id="fotosImagens">
+          <option value="assets/Batata Frita Pequena.jpg"></option>
+          <option value="assets/BatataChedareBacon.jpg"></option>
+          <option value="assets/ComboBbq.jpg"></option>
+          <option value="assets/ComboCbHaus.jpg"></option>
+          <option value="assets/ComboCheese.jpg"></option>
+          <option value="assets/ComboChicken.jpg"></option>
+          <option value="assets/ComboHappy.jpg"></option>
+          <option value="assets/ComboMegaDuplo.jpg"></option>
+          <option value="assets/ComboSalad.jpg"></option>
+          <option value="assets/Tiras De Frango.jpg"></option>
         </datalist>
       </div>
 
       <div class="campo-grupo">
-        <div class="header-ingredientes">
-          <label>Ingredientes</label>
-          <button (click)="adicionarIngredienteAoPrato()" class="btn-add-ingrediente">+ Adicionar</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+          <label style="font-weight: 600;">Ingredientes</label>
+          <button type="button" (click)="adicionarIngredienteAoPrato()" style="background: #00a86b; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: bold;">+ Adicionar</button>
         </div>
-
-        <div *ngFor="let ing of pratoEmEdicao.ingredientes; let i = index" class="linha-ingrediente">
-          <select [(ngModel)]="ing.nome" (change)="recalcularFinancasEdicao()">
-            <option value="" disabled hidden>Selecione</option>
+        <div *ngFor="let ing of pratoEmEdicao.ingredientes; let i = index" style="display: flex; gap: 5px; margin-top: 5px;">
+          <select [(ngModel)]="ing.nome" (change)="recalcularFinancasEdicao()" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: white;">
             <option *ngFor="let op of opcoesIngredientes" [value]="op.nome">{{op.nome}}</option>
           </select>
-          <input type="number" [(ngModel)]="ing.quantidade" (input)="recalcularFinancasEdicao()" placeholder="g">
-          <button (click)="removerIngredienteDoPrato(i)" class="btn-remover-ing">X</button>
+          <input type="number" [(ngModel)]="ing.quantidade" (input)="recalcularFinancasEdicao()" style="width: 70px; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;" placeholder="g">
+          <button type="button" (click)="removerIngredienteDoPrato(i)" style="color: #ef4444; border: none; background: none; cursor: pointer; font-weight: bold; font-size: 16px;">×</button>
         </div>
       </div>
 
-      <div class="financeiro-grid">
-        <div class="campo-financeiro">
-          <label>Custo (R$)</label>
-          <input type="number" [ngModel]="pratoEmEdicao.custo" readonly class="input-readonly">
-        </div>
-        <div class="campo-financeiro">
-          <label>Preço (R$)</label>
-          <input type="number" [(ngModel)]="pratoEmEdicao.preco" (input)="recalcularFinancasEdicao()" placeholder="0">
-        </div>
-        <div class="campo-financeiro">
-          <label>Margem (%)</label>
-          <input type="text" [ngModel]="pratoEmEdicao.margem" readonly class="input-readonly">
-        </div>
+      <div class="financeiro-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 5px;">
+        <div><label style="font-size: 12px; font-weight: 600;">Custo (R$)</label><input type="number" [ngModel]="pratoEmEdicao.custo" readonly style="background: #e2e8f0; width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box;"></div>
+        <div><label style="font-size: 12px; font-weight: 600;">Preço (R$)</label><input type="number" [(ngModel)]="pratoEmEdicao.preco" (input)="recalcularFinancasEdicao()" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box;"></div>
+        <div><label style="font-size: 12px; font-weight: 600;">Margem (%)</label><input type="text" [ngModel]="pratoEmEdicao.margem" readonly style="background: #e2e8f0; width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box;"></div>
       </div>
 
-      <div class="botoes-acao-form">
-        <button (click)="salvarPrato()" class="btn-salvar">Salvar</button>
-        <button (click)="cancelar()" class="btn-cancelar">Cancelar</button>
+      <div class="botoes-acao-form" style="display: flex; gap: 10px; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+        <button (click)="salvarPrato()" style="flex: 1; padding: 12px; background: #00a86b; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Salvar</button>
+        <button (click)="cancelar()" style="flex: 1; padding: 12px; background: #e2e8f0; color: #475569; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Cancelar</button>
       </div>
     </div>
   </div>
