@@ -1,112 +1,109 @@
-<div style="display: flex; min-height: 100vh; font-family: 'Inter', sans-serif; margin: 0; padding: 0;">
+<div style="display: flex; min-height: 100vh; font-family: 'Inter', sans-serif; margin: 0px; padding: 0px;">
 
-  <div *ngIf="!router.url.startsWith('/cliente/') && !router.url.startsWith('/entregador-tela') && router.url !== '/cozinha-tela' && router.url !== '/selecao' && router.url !== '/'"
-       style="width: 250px; background-color: #1a1a1a; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+  <div class="sair"
+    *ngIf="!router.url.startsWith('/cliente/') && !router.url.startsWith('/entregador-tela') && router.url !== '/cozinha-tela' && router.url !== '/selecao' && router.url !== '/'"
+    style="width: 250px; background-color: #1a1a1a; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
     <div>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
         <i class="bi bi-shop" style="font-size: 1.4rem; color: #00875a;"></i>
-        <h2 style="font-size: 1.5rem; margin: 0; font-weight: bold; color: white; letter-spacing: -0.5px;">RestauranteApp</h2>
+        <h2 style="font-size: 1.5rem; margin: 0; font-weight: bold; color: white; letter-spacing: -0.5px;">
+          RestauranteApp</h2>
       </div>
       <p style="color: #888; font-size: 0.8rem; margin-top: 0; margin-bottom: 25px;">Painel do Dono</p>
 
       <ul style="list-style: none; padding: 0; margin: 0;">
         <li style="margin-bottom: 12px;">
-          <a routerLink="/dashboard"
-             [style.background-color]="router.url === '/dashboard' ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">
-            <i class="bi bi-grid-1x2" style="font-size: 1.1rem;"></i>
+          <a class="movi" routerLink="/dashboard"
+            [style.background-color]="router.url === '/dashboard' ? 'rgba(16, 185, 129, .15)' : 'transparent'"> <i
+              class="bi bi-grid-1x2" style="font-size: 1.1rem;"></i>
             Informações Gerais
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/estoque"
-             [style.background-color]="router.url === '/estoque' ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">
-            <i class="bi bi-box-seam" style="font-size: 1.1rem;"></i>
+          <a class="movi" routerLink="/estoque"
+            [style.background-color]="router.url === '/estoque' ? 'rgba(16, 185, 129, .15)' : 'transparent'"> <i
+              class="bi bi-box-seam" style="font-size: 1.1rem;"></i>
             Estoque
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cardapio"
-             [style.background-color]="router.url === '/cardapio' ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">
+          <a class="movi" routerLink="/cardapio"
+            [style.background-color]="router.url === '/cardapio' ? 'rgba(16, 185, 129, .15)' : 'transparent'">
             <i class="bi bi-journal-text" style="font-size: 1.1rem;"></i>
             Cardápio
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/clientes"
-             [style.background-color]="router.url === '/clientes' ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">
-            <i class="bi bi-people" style="font-size: 1.1rem;"></i>
+          <a class="movi" routerLink="/clientes"
+            [style.background-color]="router.url === '/clientes' ? 'rgba(16, 185, 129, .15)' : 'transparent'"> <i
+              class="bi bi-people" style="font-size: 1.1rem;"></i>
             Clientes
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cozinha"
-             [style.background-color]="router.url === '/cozinha' ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">
-            <i class="bi bi-fire" style="font-size: 1.1rem;"></i>
+          <a class="movi" routerLink="/cozinha"
+            [style.background-color]="router.url === '/cozinha' ? 'rgba(16, 185, 129, .15)' : 'transparent'"> <i
+              class="bi bi-fire" style="font-size: 1.1rem;"></i>
             Cozinha
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/entregadores"
-             [style.background-color]="router.url === '/entregadores' ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; font-weight: 500;">
-            <i class="bi bi-truck" style="font-size: 1.1rem;"></i>
+          <a class="movi" routerLink="/entregadores"
+            [style.background-color]="router.url === '/entregadores' ? 'rgba(16, 185, 129, .15)' : 'transparent'"> <i
+              class="bi bi-truck" style="font-size: 1.1rem;"></i>
             Entregadores
           </a>
         </li>
       </ul>
     </div>
 
-    <div style="border-top: 1px solid #292929; padding-top: 15px;">
-      <a routerLink="/selecao" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-weight: 500; font-size: 1rem;">
+    <div class="bosair">
+      <a routerLink="/selecao"
+        style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-weight: 500; font-size: 1rem;">
         <i class="bi bi-box-arrow-left" style="font-size: 1.2rem; color: #ff4d4d;"></i>
         Sair
       </a>
     </div>
   </div>
 
-  <div *ngIf="router.url.startsWith('/entregador-tela')"
-       style="width: 250px; background-color: #111111; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #222;">
+  <div class="sair" *ngIf="router.url.startsWith('/entregador-tela')"
+    style="width: 250px; background-color: #111111; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #222;">
     <div>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
         <i class="bi bi-shop" style="font-size: 1.4rem; color: #00875a;"></i>
-        <h2 style="font-size: 1.4rem; margin: 0; font-weight: bold; color: white; letter-spacing: -0.5px;">RestauranteApp</h2>
+        <h2 style="font-size: 1.4rem; margin: 0; font-weight: bold; color: white; letter-spacing: -0.5px;">
+          RestauranteApp</h2>
       </div>
       <p style="color: #666; font-size: 0.85rem; margin-top: 0; margin-bottom: 25px;">Área do Entregador</p>
 
       <ul style="list-style: none; padding: 0; margin: 0;">
         <li style="margin-bottom: 12px;">
-          <a routerLink="/entregador-tela/recebimento"
-             [style.background-color]="router.url.includes('/recebimento') || router.url === '/entregador-tela' ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">
+          <a class="movi" routerLink="/entregador-tela/recebimento"
+            [style.background-color]="router.url.includes('/recebimento') || router.url === '/entregador-tela' ? 'rgba(16, 185, 129, .15)' : 'transparent'">
             <i class="bi bi-download" style="font-size: 1.1rem;"></i>
             Recebimento
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/entregador-tela/entregas"
-             [style.background-color]="router.url.includes('/entregas') ? '#00875a' : 'transparent'"
-             style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">
+          <a class="movi" routerLink="/entregador-tela/entregas"
+            [style.background-color]="router.url.includes('/entregas') ? 'rgba(16, 185, 129, .15)' : 'transparent'">
             <i class="bi bi-geo-alt" style="font-size: 1.1rem;"></i>
             Entregas
           </a>
         </li>
       </ul>
     </div>
-    <div style="border-top: 1px solid #222; padding-top: 15px;">
-      <a routerLink="/selecao" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">
+    <div class="bosair">
+      <a routerLink="/selecao"
+        style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">
         <i class="bi bi-box-arrow-left" style="font-size: 1.2rem; color: #ff4d4d;"></i>
         Sair
       </a>
     </div>
   </div>
 
-  <div *ngIf="router.url.startsWith('/cliente/')"
-       style="width: 260px; background-color: #131313; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+  <div class="sair" *ngIf="router.url.startsWith('/cliente/')"
+    style="width: 260px; background-color: #131313; color: white; padding: 25px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
     <div>
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
         <i class="bi bi-shop" style="font-size: 1.4rem; color: #00875a;"></i>
@@ -117,27 +114,31 @@
 
       <ul style="list-style: none; padding: 0; margin: 0;">
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cliente/cardapio" [style.background-color]="router.url.includes('/cliente/cardapio') ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">
+          <a class="movi" routerLink="/cliente/cardapio"
+            [style.background-color]="router.url.includes('/cliente/cardapio') ? 'rgba(16, 185, 129, .15)' : 'transparent'">
             <i class="bi bi-journal-text" style="font-size: 1.1rem;"></i>
             Cardápio
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cliente/carrinho" [style.background-color]="router.url.includes('/cliente/carrinho') ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">
+          <a class="movi" routerLink="/cliente/carrinho"
+            [style.background-color]="router.url.includes('/cliente/carrinho') ? 'rgba(16, 185, 129, .15)' : 'transparent'">
             <i class="bi bi-cart3" style="font-size: 1.1rem;"></i>
             Carrinho
           </a>
         </li>
         <li style="margin-bottom: 12px;">
-          <a routerLink="/cliente/pedidos" [style.background-color]="router.url.includes('/cliente/pedidos') ? '#00875a' : 'transparent'" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; font-weight: 500; font-size: 1rem;">
+          <a class="movi" routerLink="/cliente/pedidos"
+            [style.background-color]="router.url.includes('/cliente/pedidos') ? 'rgba(16, 185, 129, .15)' : 'transparent'">
             <i class="bi bi-clipboard-check" style="font-size: 1.1rem;"></i>
             Pedidos
           </a>
         </li>
       </ul>
     </div>
-    <div style="border-top: 1px solid #222; padding-top: 15px;">
-      <a routerLink="/selecao" style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">
+    <div class="bosair">
+      <a routerLink="/selecao"
+        style="color: #ff4d4d; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: bold; font-size: 1rem;">
         <i class="bi bi-box-arrow-left" style="font-size: 1.2rem; color: #ff4d4d;"></i>
         Sair
       </a>
