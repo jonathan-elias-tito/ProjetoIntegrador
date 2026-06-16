@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
 import { filter } from 'rxjs/operators';
-import { FaturamentoService } from '../services/faturamento';@Component({
+import { FaturamentoService } from '../services/faturamento';
+
+@Component({
   selector: 'app-entregadores-operacional',
   standalone: true,
   imports: [CommonModule],
@@ -14,7 +16,7 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
   public router = inject(Router);
   private firestore: Firestore = inject(Firestore);
   private cdr = inject(ChangeDetectorRef);
-  private faturamentoService = inject(FaturamentoService); // Injetando o faturamento
+  private faturamentoService = inject(FaturamentoService);
 
   pedidosDisponiveis: any[] = [];
   meusPedidosAceitos: any[] = [];
@@ -55,9 +57,7 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
   }
 
   verificarFimExpediente(): void {
-    // O motoboy só para se a loja fechou E se ele não tiver nenhuma entrega em rota ativa nas mãos dele
     const semEntregasPendentes = this.pedidosDisponiveis.length === 0 && this.meusPedidosAceitos.length === 0;
-
     this.expedienteEncerrado = !this.lojaAberta && semEntregasPendentes;
     this.cdr.detectChanges();
   }
@@ -65,7 +65,7 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
   ouvirPedidosNoFirestore(): void {
     if (this.unsubPedidos) this.unsubPedidos();
 
-    console.log('🚀 A função ouvirPedidosNoFirestore FOI CHAMADA COM SUCESSO!');
+    console.log('🚀 A função ouvirPedidosNoFirestore foi chamada com sucesso!');
 
     const pedidosRef = collection(this.firestore, 'pedidos');
 
@@ -81,10 +81,21 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
         });
       });
 
-      console.log('📌 BANCO DE DADOS ATUAL:', todosPedidos);
+      console.log('📌 Banco de dados atual lido pelos entregadores:', todosPedidos);
 
-      this.pedidosDisponiveis = todosPedidos.filter(p => !p.entregadorNome);
-      this.meusPedidosAceitos = todosPedidos.filter(p => p.status === 'Em entrega' || p.status === 'em_rota');
+      // 🚀 CORREÇÃO CRÍTICA: Filtra para garantir que apenas pedidos do tipo 'entrega' ou 'delivery' apareçam para os motoboys
+      this.pedidosDisponiveis = todosPedidos.filter(p => {
+        const tipo = (p.tipoPedido || p.tipoEntrega || '').toLowerCase();
+        const ehDelivery = tipo === 'entrega' || tipo === 'delivery';
+        return ehDelivery && !p.entregadorNome;
+      });
+
+      // Mantém as entregas que já estão em andamento com o motoboy
+      this.meusPedidosAceitos = todosPedidos.filter(p => {
+        const tipo = (p.tipoPedido || p.tipoEntrega || '').toLowerCase();
+        const ehDelivery = tipo === 'entrega' || tipo === 'delivery';
+        return ehDelivery && (p.status === 'Em entrega' || p.status === 'em_rota');
+      });
 
       this.verificarFimExpediente();
     }, (err) => {
@@ -123,7 +134,6 @@ export class EntregadoresOperacionalComponent implements OnInit, OnDestroy {
         status: 'entregue',
         horarioFinalizacao: new Date().toISOString()
       }).then(async () => {
-        // 🚀 ADICIONADO: Soma o valor do delivery concluído ao faturamento
         const valorDoPedido = pedido.total || pedido.preco || 0;
         await this.faturamentoService.somarAoFaturamentoDiario(valorDoPedido);
 

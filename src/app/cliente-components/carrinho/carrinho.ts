@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Firestore, collection, addDoc, doc, getDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-cliente-carrinho',
@@ -15,7 +14,6 @@ import { AuthService } from '../../services/auth';
 export class CarrinhoClienteComponent implements OnInit {
   private firestore: Firestore = inject(Firestore);
   private router: Router = inject(Router);
-  private authService: AuthService = inject(AuthService);
 
   tipoEntrega: string = 'Entrega';
   formaPagamento: string = 'Pix';
@@ -34,24 +32,12 @@ export class CarrinhoClienteComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregarItensDoCardapio();
-    this.carregarDadosDoUsuarioLogado();
   }
 
   carregarItensDoCardapio(): void {
     const dadosMemoria = localStorage.getItem('carrinho_restaurante');
     if (dadosMemoria) {
       this.itensCarrinho = JSON.parse(dadosMemoria);
-    }
-  }
-
-  async carregarDadosDoUsuarioLogado() {
-    // Se o cliente por acaso tiver feito login, puxamos o nome dele automaticamente
-    const uid = this.authService.getUID();
-    if (uid) {
-      const perfil = await this.authService.getPerfil(uid);
-      if (perfil) {
-        this.nomeCliente = perfil['nomeCompleto'] || perfil['nome'] || '';
-      }
     }
   }
 
@@ -92,7 +78,7 @@ export class CarrinhoClienteComponent implements OnInit {
       return;
     }
 
-    // OBRIGATÓRIO: Apenas o nome na tela do carrinho para a cozinha saber de quem é o pedido
+    // Validação do nome que o cliente digitou no input da tela
     if (!this.nomeCliente || this.nomeCliente.trim() === '') {
       alert('Por favor, digite seu Nome para identificação do pedido!');
       return;
@@ -105,12 +91,9 @@ export class CarrinhoClienteComponent implements OnInit {
       }
     }
 
-    // Pega o UID caso exista, senão define como 'anonimo' para não quebrar o banco
-    const uidUsuarioLogado = this.authService.getUID() || 'anonimo';
-
     try {
       const payloadPedido = {
-        clienteId: uidUsuarioLogado,
+        clienteId: 'anonimo', // Como não tem login, fica padronizado fixo
         numeroPedido: Math.floor(10000 + Math.random() * 90000).toString(),
         codigoEntrega: Math.floor(1000000 + Math.random() * 9000000).toString(),
         dataHora: new Date().toLocaleString('pt-BR'),
@@ -118,6 +101,7 @@ export class CarrinhoClienteComponent implements OnInit {
         tipoPedido: this.tipoEntrega,
         tipoEntrega: this.tipoEntrega,
         formaPagamento: this.formaPagamento,
+        pago: 'pago', // 🚀 Injeta o status de pago direto para disparar no dashboard do gerente imediatamente
         total: this.calcularTotalCarrinho(),
         itens: this.itensCarrinho,
         nomeCompleto: this.nomeCliente,

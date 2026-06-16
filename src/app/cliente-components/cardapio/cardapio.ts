@@ -25,20 +25,32 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
       snapshot.forEach(docSnap => {
         if (docSnap.exists()) {
           const dados = docSnap.data();
+
+          // Extrai apenas o texto do nome do ingrediente para o array de crachás
+          const ingredientesLimpos = (dados['ingredientes'] || []).map((ing: any) => {
+            return typeof ing === 'object' ? ing.nome : ing;
+          });
+
+          // Limpa barras iniciais para carregar a imagem local corretamente
+          let imgPath = dados['imagem'] || dados['imagemUrl'] || '';
+          if (imgPath.startsWith('/')) {
+            imgPath = imgPath.substring(1);
+          }
+
           this.pratos.push({
             id: docSnap.id,
-            nome: dados['nome'] || dados['titulo'] || 'Item sem nome',
-            preco: dados['preco'] || dados['valor'] || 0,
-            descricao: dados['descricao'] || '',
-            imagemUrl: dados['imagemUrl'] || dados['foto'] || '',
-            ingredientes: dados['ingredientes'] || [] // Traz os badges de ingredientes dinamicamente
+            nome: dados['nome'] || 'Item sem nome',
+            descricao: dados['descricao'] || '', // 🚀 ADICIONADO: Puxa o campo de texto do banco de dados
+            preco: dados['preco'] || 0,
+            imagem: imgPath,
+            ingredientes: ingredientesLimpos
           });
         }
       });
 
       this.cdr.detectChanges();
     }, (error) => {
-      console.error('Erro ao escutar cardapio em tempo real:', error);
+      console.error('Erro ao buscar dados do cardápio:', error);
     });
   }
 
@@ -51,8 +63,8 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
       const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
       const statusSnap = await getDoc(statusRef);
 
-      if (statusSnap.exists() && statusSnap.data()['aberto'] === false) {
-        alert("Desculpe, o restaurante acabou de fechar o caixa! Não é possível adicionar novos itens.");
+      if (statusSnap.exists() && statusSnap.data()['abrose'] === false || (statusSnap.exists() && statusSnap.data()['aberto'] === false)) {
+        alert("O restaurante está fechado no momento.");
         return;
       }
 
@@ -71,9 +83,8 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
 
       localStorage.setItem('carrinho_restaurante', JSON.stringify(carrinhoAtual));
       alert(`${produto.nome} adicionado ao carrinho! 🎉`);
-
     } catch (err) {
-      console.error("Erro ao verificar status do restaurante:", err);
+      console.error("Erro ao adicionar item:", err);
     }
   }
 }

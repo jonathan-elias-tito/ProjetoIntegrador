@@ -1,3 +1,4 @@
+
 <div class="dashboard-container">
 
   <div class="dashboard-header">
@@ -47,8 +48,10 @@
         <span class="card-title">Lucro Líquido</span>
         <span class="card-icon emerald-bg">$</span>
       </div>
-      <div class="card-value">R$ {{ lucroLiquido.toFixed(2) }}</div>
-      <div class="card-badge percent-margin">
+      <div class="card-value" [ngClass]="lucroLiquido >= 0 ? 'text-success' : 'text-danger'">
+        R$ {{ lucroLiquido.toFixed(2) }}
+      </div>
+      <div class="card-badge percent-margin" [ngClass]="margemLucro >= 0 ? 'positive' : 'negative'">
         {{ margemLucro.toFixed(1) }}% margem
       </div>
     </div>
@@ -97,7 +100,7 @@
         <div class="ranking-list">
           <div class="ranking-item" *ngFor="let prato of pratosMenosVendidos; let i = index">
             <div class="item-left-side">
-              <span class="badge-position pos-red">{{ 6 - i }}</span>
+              <span class="badge-position pos-red">{{ 3 - i }}</span>
               <div class="item-name-group">
                 <span class="item-name">{{ prato.nome }}</span>
                 <span class="item-count">{{ prato.quantidade }} vendidos</span>
@@ -114,10 +117,10 @@
 
       <div class="chart-container-card">
         <div class="chart-vertical-axis">
-          <span>60</span>
-          <span>45</span>
-          <span>30</span>
-          <span>15</span>
+          <span>Max</span>
+          <span>75%</span>
+          <span>50%</span>
+          <span>25%</span>
           <span>0</span>
         </div>
         <div class="chart-bars-area">

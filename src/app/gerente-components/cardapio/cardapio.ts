@@ -9,7 +9,8 @@ import { Subscription } from 'rxjs';
   selector: 'app-cardapio',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './cardapio.html'
+  templateUrl: './cardapio.html',
+  styleUrls: ['./cardapio.css']
 })
 export class CardapioComponent implements OnInit, OnDestroy {
   private cardapioService = inject(CardapioService);
@@ -17,7 +18,7 @@ export class CardapioComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   listaPratos: any[] = [];
-  opcoesIngredientes: any[] = []; // Carrega os itens do estoque para vincular no prato
+  opcoesIngredientes: any[] = [];
 
   private subCardapio!: Subscription;
   private subEstoque!: Subscription;
@@ -25,18 +26,24 @@ export class CardapioComponent implements OnInit, OnDestroy {
   exibindoFormulario: boolean = false;
   modoEdicao: boolean = false;
 
-  // 🔥 Mapeado exatamente como o seu HTML exige
   pratoEmEdicao: any = {
     id: null,
     nome: '',
+    descricao: '',
+    imagem: 'assets/',
     custo: 0,
     preco: 0,
     margem: '0%',
     ingredientes: []
   };
 
+  imagensAssets: string[] = [
+    'assets/ComboBbq.jpg',
+    'assets/ComboChicken.jpg',
+    'assets/ComboSalad.jpg'
+  ];
+
   ngOnInit() {
-    // Escuta os pratos do cardápio
     this.subCardapio = this.cardapioService.getPratos().subscribe({
       next: (dados) => {
         this.listaPratos = dados;
@@ -45,13 +52,12 @@ export class CardapioComponent implements OnInit, OnDestroy {
       error: (err) => console.error('Erro ao ler cardápio:', err)
     });
 
-    // Escuta o estoque para ter as opções de ingredientes e calcular custos automaticamente
     this.subEstoque = this.estoqueService.getInsumos().subscribe({
       next: (dados) => {
         this.opcoesIngredientes = dados;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Erro ao ler estoque para ingredientes:', err)
+      error: (err) => console.error('Erro ao ler estoque:', err)
     });
   }
 
@@ -61,6 +67,8 @@ export class CardapioComponent implements OnInit, OnDestroy {
     this.pratoEmEdicao = {
       id: null,
       nome: '',
+      descricao: '',
+      imagem: 'assets/',
       custo: 0,
       preco: 0,
       margem: '0%',
@@ -73,7 +81,11 @@ export class CardapioComponent implements OnInit, OnDestroy {
     this.modoEdicao = true;
     this.exibindoFormulario = true;
     this.pratoEmEdicao = {
-      ...item,
+      id: item.id,
+      nome: item.nome || '',
+      descricao: item.descricao || '',
+      imagem: item.imagem || 'assets/',
+      preco: item.preco || 0,
       custo: item.custo || 0,
       margem: item.margem || '0%',
       ingredientes: item.ingredientes ? [...item.ingredientes] : []
@@ -81,13 +93,22 @@ export class CardapioComponent implements OnInit, OnDestroy {
     this.recalcularFinancasEdicao();
   }
 
-  cancelarEdicao() {
-    this.exibindoFormulario = false;
-    this.cdr.detectChanges();
-  }
-
   cancelar() {
-    this.cancelarEdicao();
+    this.exibindoFormulario = false;
+
+    // 🚀 ZERA AS INFORMAÇÕES DO FORMULÁRIO AO FECHAR/CANCELAR
+    this.pratoEmEdicao = {
+      id: null,
+      nome: '',
+      descricao: '',
+      imagem: 'assets/',
+      custo: 0,
+      preco: 0,
+      margem: '0%',
+      ingredientes: []
+    };
+
+    this.cdr.detectChanges();
   }
 
   adicionarIngredienteAoPrato() {
@@ -106,19 +127,21 @@ export class CardapioComponent implements OnInit, OnDestroy {
   recalcularFinancasEdicao() {
     let custoTotal = 0;
 
-    // Calcula o custo com base nos insumos do estoque
     if (this.pratoEmEdicao.ingredientes && this.pratoEmEdicao.ingredientes.length > 0) {
       this.pratoEmEdicao.ingredientes.forEach((ing: any) => {
         const insumoCorrespondente = this.opcoesIngredientes.find(i => i.nome === ing.nome);
-        if (insumoCorrespondente && insumoCorrespondente.custoPorKg) {
-          custoTotal += (insumoCorrespondente.custoPorKg * (ing.quantidade || 0));
+        if (insumoCorrespondente) {
+          const valorKilo = insumoCorrespondente.custoPorKg || insumoCorrespondente.precoPorKg || insumoCorrespondente.precoCusto || insumoCorrespondente.custo || 0;
+
+          // 🚀 Converte a quantidade digitada em gramas para quilos na matemática financeira
+          const quantidadeEmKg = (ing.quantidade || 0) / 1000;
+          custoTotal += (valorKilo * quantidadeEmKg);
         }
       });
     }
 
     this.pratoEmEdicao.custo = Number(custoTotal.toFixed(2));
 
-    // Calcula a margem de lucro
     const preco = this.pratoEmEdicao.preco || 0;
     if (preco > 0 && this.pratoEmEdicao.custo > 0) {
       const margemCalculada = ((preco - this.pratoEmEdicao.custo) / preco) * 100;
@@ -132,11 +155,49 @@ export class CardapioComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
+  obterCaminhoImagem(caminho: string): string {
+    if (!caminho) return '/assets/ComboBbq.jpg';
+    if (!caminho.includes('assets/')) {
+      return '/assets/ComboBbq.jpg';
+    }
+    if (caminho.startsWith('assets/') && !caminho.startsWith('/assets/')) {
+      return '/' + caminho;
+    }
+    return caminho;
+  }
+
   salvarPrato() {
+    if (!this.pratoEmEdicao.nome || this.pratoEmEdicao.nome.trim() === '') {
+      alert('Erro: Não é permitido adicionar ou salvar um produto sem nome!');
+      return;
+    }
+
+    if (!this.pratoEmEdicao.descricao || this.pratoEmEdicao.descricao.trim() === '') {
+      alert('Erro: Preencha a descrição do prato para o cliente antes de salvar!');
+      return;
+    }
+
+    if (!this.pratoEmEdicao.imagem || this.pratoEmEdicao.imagem === 'assets/' || this.pratoEmEdicao.imagem.trim() === '') {
+      alert('Erro: Você deve selecionar ou digitar uma imagem válida da pasta assets!');
+      return;
+    }
+
+    if (!this.pratoEmEdicao.preco || Number(this.pratoEmEdicao.preco) <= 0) {
+      alert('Erro: O preço do produto deve ser maior que R$ 0,00!');
+      return;
+    }
+
+    let imagemValidada = this.pratoEmEdicao.imagem.trim();
+    if (imagemValidada === 'assets/') {
+      imagemValidada = 'assets/ComboBbq.jpg';
+    }
+
     const dadosParaSalvar = {
-      nome: this.pratoEmEdicao.nome,
-      preco: this.pratoEmEdicao.preco || 0,
-      custo: this.pratoEmEdicao.custo || 0,
+      nome: this.pratoEmEdicao.nome.trim(),
+      descricao: this.pratoEmEdicao.descricao.trim(),
+      imagem: imagemValidada,
+      preco: Number(this.pratoEmEdicao.preco) || 0,
+      custo: Number(this.pratoEmEdicao.custo) || 0,
       margem: this.pratoEmEdicao.margem || '0%',
       ingredientes: this.pratoEmEdicao.ingredientes || []
     };
@@ -144,15 +205,15 @@ export class CardapioComponent implements OnInit, OnDestroy {
     if (this.modoEdicao && this.pratoEmEdicao.id) {
       this.cardapioService.atualizarPrato(this.pratoEmEdicao.id, dadosParaSalvar)
         .then(() => {
-          this.exibindoFormulario = false;
-          this.cdr.detectChanges();
+          alert('Prato updated com sucesso no cardápio!');
+          this.cancelar();
         })
         .catch(err => console.error('Erro ao atualizar prato:', err));
     } else {
       this.cardapioService.adicionarPrato(dadosParaSalvar)
         .then(() => {
-          this.exibindoFormulario = false;
-          this.cdr.detectChanges();
+          alert('Prato cadastrado com sucesso no cardápio!');
+          this.cancelar();
         })
         .catch(err => console.error('Erro ao adicionar prato:', err));
     }
