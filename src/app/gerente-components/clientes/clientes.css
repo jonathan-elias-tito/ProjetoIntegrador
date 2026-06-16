@@ -5,7 +5,10 @@
   background-color: #f8f9fa;
   min-height: 100vh;
   box-sizing: border-box;
-  margin-left: 260px;
+}
+
+.conteudo-principal{
+  margin-left: 270px;
 }
 
 .painel-header {
