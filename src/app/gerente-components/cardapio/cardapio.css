@@ -2,9 +2,10 @@
 
 .painel-container {
   padding: 30px;
-  background-color: #f8f9fa;
+  background-color: #f8f9faaf;
   min-height: 100vh;
   box-sizing: border-box;
+  margin-left: 270px;
 }
 
 .painel-header {
