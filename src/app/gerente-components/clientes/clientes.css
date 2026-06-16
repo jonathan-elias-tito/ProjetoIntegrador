@@ -1,202 +1,300 @@
-.conteudo-principal {
-  padding: 40px 48px;
-  background-color: #f8fafc;
-  box-sizing: border-box;
+/* --- COMPONENT CLASSES --- */
+
+.painel-container {
+  padding: 30px;
+  background-color: #f8f9fa;
   min-height: 100vh;
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
   margin-left: 260px;
 }
 
-.header-pagina {
-  margin-bottom: 28px;
+.painel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
 }
 
-.titulo-pagina {
-  font-size: 2rem;
+.header-titulos h1 {
+  font-size: 28px;
+  color: #1a1a1a;
+  margin: 0 0 5px 0;
   font-weight: 700;
-  color: #1a202c;
-  margin: 0 0 6px 0;
 }
 
-.subtitulo-pagina {
-  font-size: 1rem;
-  color: #718096;
+.header-titulos p {
+  color: #666;
   margin: 0;
+  font-size: 14px;
 }
 
-.card-total-clientes {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 32px;
-  min-width: 240px;
-  border: 1px solid #edf2f7;
-}
-
-.badge-total-icone {
-  background-color: #ebf8ff;
-  color: #3182ce;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.label-total {
-  display: block;
-  color: #718096;
-  font-size: 0.85rem;
-  font-weight: 500;
-  text-transform: uppercase;
-}
-
-.valor-total {
-  display: block;
-  font-size: 1.75rem;
-  color: #2d3748;
-  line-height: 1.2;
-  margin-top: 2px;
-}
-
-.grid-clientes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
-}
-
-.card-cliente-box {
-  background: white;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-  border: 1px solid #edf2f7;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.cliente-perfil-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.avatar-inicial {
-  background-color: #e6fffa;
-  color: #319795;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 1.1rem;
-  border: 1px solid #b2f5ea;
-}
-
-.cliente-nome {
-  margin: 0;
-  font-size: 1.1rem;
-  color: #2d3748;
-  font-weight: 600;
-}
-
-.cliente-id {
-  color: #a0aec0;
-  font-size: 0.85rem;
-  font-family: monospace;
-}
-
-.container-financeiro-box {
-  background-color: #f7fafc;
+.btn-novo {
+  background-color: #00a063;
+  color: #fff;
+  border: none;
+  padding: 12px 24px;
   border-radius: 8px;
-  padding: 12px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grid-dono {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 25px;
+}
+
+.card-dono {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eef0f2;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
-.linha-financeira {
+.foto-dono {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  background-color: #eaeded;
+}
+
+.detalhes-dono {
+  padding: 20px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.9rem;
+  flex-direction: column;
+  flex-grow: 1;
 }
 
-.financeiro-label {
-  color: #718096;
-}
-
-.financeiro-valor {
-  color: #2d3748;
+.detalhes-dono h4 {
+  font-size: 20px;
+  color: #1a1a1a;
+  margin: 0 0 12px 0;
   font-weight: 600;
 }
 
-.badge-pagamento {
-  color: #4a5568;
-  font-size: 0.85rem;
-  background: #edf2f7;
-  padding: 2px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  font-weight: 600;
-}
-
-.borda-topo-financeira {
-  border-top: 1px solid #e2e8f0;
-  padding-top: 6px;
-  margin-top: 2px;
-}
-
-.valor-verde {
-  color: #38a169 !important;
-  font-size: 0.95rem;
-}
-
-.footer-ultimo-pedido {
-  border-top: 1px dashed #e2e8f0;
-  padding-top: 12px;
-}
-
-.label-historico {
-  display: block;
-  color: #a0aec0;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-  font-weight: 600;
-}
-
-.row-pedido-status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.9rem;
-}
-
-.numero-pedido-txt {
-  color: #4a5568;
+.label-ingredientes {
+  font-size: 14px;
+  color: #555;
+  margin: 0 0 8px 0;
   font-weight: 500;
 }
 
-.status-badge-inline {
-  font-weight: 600;
-  font-size: 0.85rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background-color: #fffaf0;
+.tags-ingredientes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 15px;
+  min-height: 26px;
 }
 
-.sem-pedidos {
-  text-align: center;
-  padding: 48px;
-  color: #a0aec0;
-  font-size: 1rem;
+.tag-ing {
+  background-color: #f1f3f5;
+  color: #495057;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.valores-dono {
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #f1f3f5;
+  margin-bottom: 15px;
+}
+
+.linha-valor {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: #444;
+}
+
+.texto-verde {
+  color: #00a063 !important;
+}
+
+.botoes-dono-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-editar-card {
+  background-color: #00a063;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-excluir-card {
+  background-color: #ff4d4d;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --- OVERRIDES TO ISOLATE GLOBAL STYLES --- */
+
+.modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.6) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  z-index: 9999 !important;
+}
+
+.modal-conteudo {
+  background: #ffffff !important;
+  padding: 30px !important;
+  border-radius: 12px !important;
+  width: 90% !important;
+  max-width: 550px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+  display: block !important;
+  position: relative !important;
+}
+
+.modal-conteudo h2 {
+  margin-top: 0 !important;
+  margin-bottom: 20px !important;
+  font-size: 22px !important;
+  color: #1a1a1a !important;
+}
+
+.campo-grupo {
+  margin-bottom: 15px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.campo-grupo label {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin-bottom: 6px !important;
+  color: #333 !important;
+  text-align: left !important;
+}
+
+.campo-grupo input,
+.campo-grupo textarea,
+.campo-grupo select {
+  padding: 10px !important;
+  border: 1px solid #cccccc !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.header-ingredientes {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 6px !important;
+}
+
+.btn-add-ingrediente {
+  background: #00a063 !important;
+  color: white !important;
+  border: none !important;
+  padding: 4px 10px !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+}
+
+.linha-ingrediente {
+  display: grid !important;
+  grid-template-columns: 2fr 1fr auto !important;
+  gap: 10px !important;
+  align-items: center !important;
+  margin-bottom: 8px !important;
+}
+
+.btn-remover-ing {
+  background: #ff4d4d !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+}
+
+.financeiro-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr !important;
+  gap: 15px !important;
+  margin-top: 20px !important;
+  margin-bottom: 25px !important;
+}
+
+.campo-financeiro {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.campo-financeiro label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  margin-bottom: 4px !important;
+  color: #333 !important;
+}
+
+.campo-financeiro input {
+  padding: 10px !important;
+  border: 1px solid #cccccc !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  text-align: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.input-readonly {
+  background-color: #f1f3f5 !important;
+  color: #495057 !important;
+  cursor: not-allowed !important;
+}
+
+.botoes-acao-form {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 15px !important;
+}
+
+.btn-salvar {
+  background-color: #00a063 !important;
+  color: white !important;
+  padding: 12px !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.btn-cancelar {
+  background-color: #e0e0e0 !important;
+  color: #333 !important;
+  padding: 12px !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
 }
