@@ -38,25 +38,19 @@
         </span>
       </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px;">
-        <div>
-          <span style="font-size: 2.2rem; font-weight: 500; color: #1a202c;">{{ item.quantidade }}</span>
-          <span style="color: #718096; font-size: 1.1rem; margin-left: 5px;">{{ item.unidade }}</span>
-        </div>
-
-        <div style="position: relative; cursor: pointer; padding: 5px;">
-          <span style="font-size: 1.1rem; color: #4a5568;">v</span>
-          <div style="display: flex; gap: 4px; margin-top: 5px;">
-            <button (click)="alterarQuantidadeRapida(item.id, 1)" style="padding: 2px 6px; font-size: 0.7rem; cursor: pointer; background: white; border: 1px solid #cbd5e0; border-radius: 4px;">▲</button>
-            <button (click)="alterarQuantidadeRapida(item.id, -1)" style="padding: 2px 6px; font-size: 0.7rem; cursor: pointer; background: white; border: 1px solid #cbd5e0; border-radius: 4px;">▼</button>
-          </div>
-        </div>
+      <div style="margin-top: 10px; margin-bottom: 10px;">
+        <span style="font-size: 2.2rem; font-weight: 500; color: #1a202c;">{{ item.quantidade }}</span>
+        <span style="color: #718096; font-size: 1.1rem; margin-left: 5px;">{{ item.unidade }}</span>
       </div>
     </div>
 
-    <div style="margin-top: 15px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid rgba(0,0,0,0.03); padding-top: 10px;">
+    <div *ngIf="item.dataCompra" style="margin-top: 10px; font-size: 0.85rem; color: #718096; border-top: 1px solid rgba(0,0,0,0.03); padding-top: 8px;">
+      📅 Compra: {{ formatarDataExibicao(item.dataCompra) }}
+    </div>
+
+    <div style="margin-top: 15px; display: flex; justify-content: flex-end; gap: 12px;">
       <button (click)="abrirFormularioEdicao(item)" style="background: none; border: none; color: #3182ce; cursor: pointer; font-size: 0.85rem;">Editar</button>
-      <button (click)="deletarInsumo(item.id)" style="background: none; border: none; color: #e53e3e; cursor: pointer; font-size: 0.85rem;">Excluir</button>
+      <button (click)="deletarInsumo(item)" style="background: none; border: none; color: #e53e3e; cursor: pointer; font-size: 0.85rem;">Excluir</button>
     </div>
   </div>
 </div>
@@ -80,9 +74,15 @@
         </select>
       </div>
     </div>
-    <div style="margin-bottom: 20px;">
-      <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #4a5568;">Custo Unitário (R$)</label>
-      <input type="number" [(ngModel)]="itemEmEdicao.custoPorKg" name="custoPorKg" min="0" step="0.01" style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; box-sizing: border-box;">
+    <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+      <div style="flex: 1;">
+        <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #4a5568;">Custo Unitário (R$)</label>
+        <input type="number" [(ngModel)]="itemEmEdicao.custoPorKg" name="custoPorKg" min="0" step="0.01" style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; box-sizing: border-box;">
+      </div>
+      <div style="flex: 1;">
+        <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #4a5568;">Data de Compra</label>
+        <input type="date" [(ngModel)]="itemEmEdicao.dataCompra" name="dataCompra" style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; box-sizing: border-box;">
+      </div>
     </div>
     <div style="display: flex; justify-content: flex-end; gap: 10px;">
       <button type="button" (click)="cancelar()" style="background-color: #edf2f7; color: #4a5568; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 500;">Cancelar</button>

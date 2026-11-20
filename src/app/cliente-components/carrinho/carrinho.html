@@ -1,114 +1,151 @@
-<div class="container-carrinho">
+<div class="modulo-container-centralizado">
+  <div class="carrinho-checkout-wrapper">
 
-  <h1 class="titulo-carrinho">Finalizar Pedido</h1>
+    <h1 class="titulo-checkout-principal">Finalizar Pedido</h1>
 
-  <div class="card-carrinho">
-    <h3 class="subtitulo-carrinho">Identificação do Cliente</h3>
-    <div class="campo-grupo">
-      <label class="label-carrinho">Nome Completo *</label>
-      <input
-        type="text"
-        [(ngModel)]="nomeCliente"
-        name="nomeCliente"
-        oninput="this.value = this.value.replace(/[0-9]/g, '')"
-        placeholder="Digite o nome para o preparo do prato"
-        class="input-carrinho"
-        required>
+    <div class="bloco-card-checkout">
+      <h3 class="subtitulo-secao-checkout">Identificação do Cliente</h3>
+      <div class="controle-campo-formulario">
+        <label class="rotulo-campo">Nome Completo *</label>
+        <input
+          type="text"
+          [(ngModel)]="nomeCliente"
+          name="nomeCliente"
+          oninput="this.value = this.value.replace(/[0-9]/g, '')"
+          placeholder="Digite seu nome para o preparo do prato"
+          class="input-estilizado-checkout"
+          required>
+      </div>
     </div>
-  </div>
 
-  <div class="card-carrinho">
-    <h3 class="subtitulo-carrinho">Forma de Recebimento</h3>
-    <div class="grid-botoes-recebimento">
-      <button type="button" (click)="alterarTipoEntrega('Entrega')"
-              [class.ativo]="tipoEntrega === 'Entrega'" class="btn-opcao">
-        <span class="icone-opcao">📍</span>
-        <span class="texto-opcao">Entrega</span>
-      </button>
+    <div class="bloco-card-checkout">
+      <h3 class="subtitulo-secao-checkout">Forma de Recebimento</h3>
+      <div class="fileira-botoes-selecao">
+        <button type="button" (click)="alterarTipoEntrega('Entrega')"
+                [class.item-ativo]="tipoEntrega === 'Entrega'" class="btn-opcao-quadrado">
+          <span class="icone-opcao-checkout">📍</span>
+          <span class="texto-opcao-checkout">Entrega</span>
+        </button>
 
-      <button type="button" (click)="alterarTipoEntrega('Retirada no Local')"
-              [class.ativo]="tipoEntrega === 'Retirada no Local'" class="btn-opcao">
-        <span class="icone-opcao">🏪</span>
-        <span class="texto-opcao">Retirar no Local</span>
-      </button>
+        <button type="button" (click)="alterarTipoEntrega('Retirada no Local')"
+                [class.item-ativo]="tipoEntrega === 'Retirada no Local'" class="btn-opcao-quadrado">
+          <span class="icone-opcao-checkout">🏪</span>
+          <span class="texto-opcao-checkout">Retirar no Local</span>
+        </button>
 
-      <button type="button" (click)="alterarTipoEntrega('Comer no Local')"
-              [class.ativo]="tipoEntrega === 'Comer no Local'" class="btn-opcao">
-        <span class="icone-opcao">🍽️</span>
-        <span class="texto-opcao">Comer no Local</span>
-      </button>
+        <button type="button" (click)="alterarTipoEntrega('Comer no Local')"
+                [class.item-ativo]="tipoEntrega === 'Comer no Local'" class="btn-opcao-quadrado">
+          <span class="icone-opcao-checkout">🍽️</span>
+          <span class="texto-opcao-checkout">Comer no Local</span>
+        </button>
+      </div>
     </div>
-  </div>
 
-  <div *ngIf="tipoEntrega === 'Entrega'" class="card-carrinho animacao-fade">
-    <h3 class="subtitulo-carrinho">Endereço de Entrega</h3>
-    <div class="flex-col-endereco">
-      <div class="grid-rua-numero">
-        <div class="campo-grupo">
-          <label class="label-carrinho">Rua *</label>
-          <input type="text" [(ngModel)]="formEndereco.rua" placeholder="Nome da rua" class="input-carrinho">
-        </div>
-        <div class="campo-grupo">
-          <label class="label-carrinho">Número *</label>
+    <div *ngIf="tipoEntrega === 'Entrega'" class="bloco-card-checkout efeito-esvanecer">
+      <h3 class="subtitulo-secao-checkout">Endereço de Entrega</h3>
+      <div class="layout-campos-endereco">
+
+        <div class="controle-campo-formulario">
+          <label class="rotulo-campo">CEP *</label>
           <input
             type="text"
-            [(ngModel)]="formEndereco.numero"
-            onkeypress="return event.charCode >= 48 && event.charCode <= 57"
-            placeholder="Nº"
-            class="input-carrinho">
+            [(ngModel)]="formEndereco.cep"
+            (input)="buscarCep()"
+            maxlength="8"
+            placeholder="Digite apenas números (Ex: 01001000)"
+            class="input-estilizado-checkout">
+          <span *ngIf="carregandoCep" class="alerta-carregando-cep">Buscando endereço...</span>
+        </div>
+
+        <div class="linha-dupla-formulario">
+          <div class="controle-campo-formulario flex-rua">
+            <label class="rotulo-campo">Rua *</label>
+            <input type="text" [(ngModel)]="formEndereco.rua" placeholder="Nome da rua" class="input-estilizado-checkout">
+          </div>
+          <div class="controle-campo-formulario flex-numero">
+            <label class="rotulo-campo">Número *</label>
+            <input
+              type="text"
+              [(ngModel)]="formEndereco.numero"
+              onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+              placeholder="Nº"
+              class="input-estilizado-checkout">
+          </div>
+        </div>
+
+        <div class="controle-campo-formulario">
+          <label class="rotulo-campo">Bairro *</label>
+          <input type="text" [(ngModel)]="formEndereco.bairro" placeholder="Nome do bairro" class="input-estilizado-checkout">
         </div>
       </div>
-      <div class="campo-grupo">
-        <label class="label-carrinho">Bairro *</label>
-        <input type="text" [(ngModel)]="formEndereco.bairro" placeholder="Nome do bairro" class="input-carrinho">
+    </div>
+
+    <div class="bloco-card-checkout">
+      <h3 class="subtitulo-secao-checkout">Forma de Pagamento *</h3>
+      <div class="fileira-botoes-selecao">
+        <button type="button" (click)="selecionarFormaPagamento('Pix')"
+                [class.item-ativo]="formaPagamento === 'Pix'" class="btn-opcao-quadrado">
+          <span class="icone-opcao-checkout">📱</span>
+          <span class="texto-opcao-checkout">Pix</span>
+        </button>
+
+        <button type="button" (click)="selecionarFormaPagamento('Crédito')"
+                [class.item-ativo]="formaPagamento === 'Crédito'" class="btn-opcao-quadrado">
+          <span class="icone-opcao-checkout">💳</span>
+          <span class="texto-opcao-checkout">Crédito</span>
+        </button>
+
+        <button type="button" (click)="selecionarFormaPagamento('Débito')"
+                [class.item-ativo]="formaPagamento === 'Débito'" class="btn-opcao-quadrado">
+          <span class="icone-opcao-checkout">🏧</span>
+          <span class="texto-opcao-checkout">Débito</span>
+        </button>
+
+        <button type="button" (click)="selecionarFormaPagamento('Dinheiro')"
+                [class.item-ativo]="formaPagamento === 'Dinheiro'" class="btn-opcao-quadrado">
+          <span class="icone-opcao-checkout">💵</span>
+          <span class="texto-opcao-checkout">Dinheiro</span>
+        </button>
+      </div>
+
+      <div *ngIf="formaPagamento === 'Pix' && calcularTotalCarrinho() > 0" class="container-detalhe-pix efeito-esvanecer">
+        <div class="estrutura-qr-pix-flex">
+          <div class="caixa-vetor-qr">
+            <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#00875a" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h2v2h-2zM19 14h2v2h-2zM14 19h2v2h-2zM17 17h2v2h-2zM19 19h2v2h-2z"></path></svg>
+          </div>
+          <div class="informacoes-copia-pix">
+            <p class="tag-aviso-pix">CLIQUE ABAIXO PARA COPIAR E PAGAR</p>
+            <strong class="valor-real-pix">{{ calcularTotalCarrinho() | currency:'BRL' }}</strong>
+            <button type="button" class="btn-copiar-chave-codigo" (click)="copiarChavePix()">
+              📋 Copiar Código Pix Copia e Cola
+            </button>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="card-carrinho">
-    <h3 class="subtitulo-carrinho">Forma de Pagamento *</h3>
-    <div class="grid-botoes-recebimento">
-      <button type="button" (click)="selecionarFormaPagamento('Pix')"
-              [class.ativo]="formaPagamento === 'Pix'" class="btn-opcao">
-        <span class="icone-opcao">📱</span>
-        <span class="texto-opcao">Pix</span>
-      </button>
+    <div class="bloco-card-checkout">
+      <div class="cabecalho-revisao-itens">
+        <h4 class="titulo-revisao-texto">Itens no Carrinho:</h4>
+        <button *ngIf="itensCarrinho.length > 0" (click)="limparCarrinhoCompleto()" class="btn-limpar-carrinho-checkout">🗑️ Limpar Carrinho</button>
+      </div>
 
-      <button type="button" (click)="selecionarFormaPagamento('Crédito')"
-              [class.ativo]="formaPagamento === 'Crédito'" class="btn-opcao">
-        <span class="icone-opcao">💳</span>
-        <span class="texto-opcao">Crédito</span>
-      </button>
-
-      <button type="button" (click)="selecionarFormaPagamento('Débito')"
-              [class.ativo]="formaPagamento === 'Débito'" class="btn-opcao">
-        <span class="icone-opcao">💵</span>
-        <span class="texto-opcao">Débito</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="card-carrinho">
-    <div class="header-revisao">
-      <h4 class="titulo-revisao">Produtos no Carrinho:</h4>
-      <button *ngIf="itensCarrinho.length > 0" (click)="limparCarrinhoCompleto()" class="btn-limpar">🗑️ Limpar Carrinho</button>
-    </div>
-
-    <div class="lista-itens-revisao">
-      <div *ngFor="let item of itensCarrinho" class="linha-item-carrinho">
-        <span class="txt-item-nome"><strong>{{ item.quantidade }}x</strong> {{ item.nome }}</span>
-        <strong class="txt-item-preco">{{ (item.preco * item.quantidade) | currency:'BRL' }}</strong>
+      <div class="lista-revisao-scrollbar">
+        <div *ngFor="let item of itensCarrinho" class="item-revisao-linha">
+          <span class="item-nome-quantidade"><strong>{{ item.quantidade }}x</strong> {{ item.nome }}</span>
+          <strong class="item-preco-calculado">{{ (item.preco * item.quantidade) | currency:'BRL' }}</strong>
+        </div>
+        <div *ngIf="itensCarrinho.length === 0" class="aviso-carrinho-vazio-container">
+          Seu carrinho está vazio. Volte ao cardápio para escolher!
+        </div>
       </div>
     </div>
 
-    <div *ngIf="itensCarrinho.length === 0" class="carrinho-vazio-msg">
-      Carrinho vazio. Volte à aba do cardápio!
-    </div>
-  </div>
+    <button (click)="enviarPedidoAoFirestore()"
+            [disabled]="itensCarrinho.length === 0"
+            class="btn-finalizar-pedido-carrinho-submit">
+      Finalizar Pedido - {{ calcularTotalCarrinho() | currency:'BRL' }}
+    </button>
 
-  <button (click)="enviarPedidoAoFirestore()"
-          [disabled]="itensCarrinho.length === 0"
-          class="btn-finalizar-checkout">
-    Finalizar Pedido - {{ calcularTotalCarrinho() | currency:'BRL' }}
-  </button>
+  </div>
 </div>

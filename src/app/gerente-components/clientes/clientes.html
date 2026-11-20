@@ -1,67 +1,96 @@
-<div class="conteudo-principal">
+<div class="conteudo-principal" style="padding: 30px; background-color: #f8f9fa; min-height: 100vh; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
 
-  <div class="header-pagina">
-    <h1 class="titulo-pagina">Clientes</h1>
-    <p class="subtitulo-pagina">Visualização de pedidos dos clientes</p>
+  <div class="painel-header" style="margin-bottom: 30px;">
+    <div class="header-titulos">
+      <h1 style="font-size: 28px; color: #1a1a1a; margin: 0 0 5px 0; font-weight: 700;">Clientes</h1>
+      <p style="color: #666; margin: 0; font-size: 14px;">Visualização de pedidos dos clientes</p>
+    </div>
   </div>
 
-  <div class="card-total-clientes">
-    <div class="badge-total-icone">
+  <div class="card-dono" style="padding: 20px; max-width: 320px; margin-bottom: 30px; display: flex; flex-direction: row; align-items: center; gap: 15px;">
+    <div style="background: #e6f6f0; color: #00a063; padding: 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
     </div>
     <div>
-      <span class="label-total">Total de Clientes Ativos</span>
-      <strong class="valor-total">{{ totalClientes }}</strong>
+      <span style="font-size: 13px; color: #666; display: block; font-weight: 500;">Total de Clientes Ativos</span>
+      <strong style="font-size: 22px; color: #1a1a1a; font-weight: 700;">{{ totalClientes }}</strong>
     </div>
   </div>
 
-  <div class="grid-clientes">
+  <div class="grid-dono">
 
-    <div *ngFor="let cliente of clientes" class="card-cliente-box">
+    <div *ngFor="let cliente of clientes" class="card-dono">
 
-      <div class="cliente-perfil-row">
-        <div class="avatar-inicial">
-          {{ cliente.inicial }}
-        </div>
-        <div>
-          <h3 class="cliente-nome">{{ cliente.nome }}</h3>
-          <span class="cliente-id">Ref: {{ cliente.id }}</span>
-        </div>
-      </div>
+      <div class="detalhes-dono" style="padding: 24px;">
 
-      <div class="container-financeiro-box">
-        <div class="linha-financeira">
-          <span class="financeiro-label">📦 Total de pedidos:</span>
-          <strong class="financeiro-valor">{{ cliente.totalPedidos }}</strong>
-        </div>
-
-        <div class="linha-financeira">
-          <span class="financeiro-label">💳 Meio de Pagamento:</span>
-          <strong class="badge-pagamento">{{ cliente.formaPagamento }}</strong>
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
+          <div style="width: 48px; height: 48px; background-color: #e8f0fe; color: #1a73e8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;">
+            {{ cliente.inicial }}
+          </div>
+          <div>
+            <h4 style="font-size: 20px; color: #1a1a1a; margin: 0 0 2px 0; font-weight: 700; letter-spacing: -0.3px;">
+              {{ cliente.nome }}
+            </h4>
+            <span style="font-size: 12px; color: #718096; font-weight: 500; background: #edf2f7; padding: 2px 8px; border-radius: 4px;">
+              Ref: {{ cliente.id }}
+            </span>
+          </div>
         </div>
 
-        <div class="linha-financeira borda-topo-financeira">
-          <span class="financeiro-label">💰 Total gasto acumulado:</span>
-          <strong class="financeiro-valor valor-verde">R$ {{ cliente.totalGasto | number:'1.2-2' }}</strong>
-        </div>
-      </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
 
-      <div class="footer-ultimo-pedido">
-        <span class="label-historico">Monitoramento de Vínculo:</span>
-        <div class="row-pedido-status">
-          <span class="numero-pedido-txt">Último: {{ cliente.ultimoPedido.numero }}</span>
-          <span [style.color]="cliente.ultimoPedido.corStatus" class="status-badge-inline">
-            • {{ cliente.ultimoPedido.status }}
-          </span>
+          <div style="display: flex; justify-content: space-between; align-items: center; background: #f7fafc; padding: 10px 14px; border-radius: 8px;">
+            <span style="font-size: 13px; color: #4a5568; font-weight: 500;">📦 Total de pedidos</span>
+            <strong style="font-size: 14px; color: #1a1a1a; font-weight: 700;">{{ cliente.totalPedidos }}</strong>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; background: #f7fafc; padding: 10px 14px; border-radius: 8px;">
+            <span style="font-size: 13px; color: #4a5568; font-weight: 500;">💳 Meio de Pagamento</span>
+            <strong style="font-size: 13px; color: #2d3748; font-weight: 600; background: #e2e8f0; padding: 2px 8px; border-radius: 4px;">
+              {{ cliente.formaPagamento }}
+            </strong>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; background: #f0fdf4; padding: 10px 14px; border-radius: 8px; border: 1px solid #bbf7d0;">
+            <span style="font-size: 13px; color: #166534; font-weight: 600;">💰 Total gasto acumulado</span>
+            <strong style="font-size: 15px; color: #15803d; font-weight: 700;">R$ {{ cliente.totalGasto | number:'1.2-2' }}</strong>
+          </div>
+
         </div>
+
+        <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid #edf2f7; display: flex; flex-direction: column; gap: 8px;">
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 12px; color: #718096; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Tipo de Consumo</span>
+            <span [ngStyle]="{
+              'background-color': cliente.tipoConsumo.toUpperCase() === 'ENTREGA' ? '#fff5f5' : (cliente.tipoConsumo.toUpperCase() === 'SALÃO' ? '#eff6ff' : '#fefcbf'),
+              'color': cliente.tipoConsumo.toUpperCase() === 'ENTREGA' ? '#c53030' : (cliente.tipoConsumo.toUpperCase() === 'SALÃO' ? '#1b64da' : '#975a16')
+            }" style="font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase;">
+              {{ cliente.tipoConsumo }}
+            </span>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13px; color: #2d3748; font-weight: 500;">Último Pedido: <strong>#{{ cliente.ultimoPedidoCodigo }}</strong></span>
+
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span [style.background-color]="cliente.foiEntregue ? '#48bb78' : '#ed8936'" style="width: 8px; height: 8px; border-radius: 50%; display: inline-block;"></span>
+              <span [style.color]="cliente.foiEntregue ? '#2f855a' : '#c05621'" style="font-size: 12px; font-weight: 700; text-transform: uppercase;">
+                {{ cliente.foiEntregue ? 'Entregue' : 'Aguardando' }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+
       </div>
 
     </div>
 
   </div>
 
-  <div *ngIf="clientes.length === 0" class="sem-pedidos">
-    <p>Nenhum histórico de cliente identificado nos pedidos de hoje.</p>
+  <div *ngIf="clientes.length === 0" class="sem-pedidos" style="text-align: center; padding: 60px 0; color: #718096;">
+    <p style="font-size: 16px; font-weight: 500;">Nenhum histórico de cliente identificado nos pedidos de hoje.</p>
   </div>
 
 </div>

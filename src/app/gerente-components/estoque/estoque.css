@@ -1,0 +1,260 @@
+/* Layout Base do Painel */
+.painel-container {
+  padding: 20px;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin-left: 265px; /* Alinhado perfeitamente com o menu lateral */
+}
+
+.painel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header-titulos h1 {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #111;
+}
+
+.header-titulos p {
+  margin: 5px 0 0 0;
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.btn-novo {
+  background-color: #00a86b;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.05rem;
+  transition: background 0.2s ease;
+}
+
+.btn-novo:hover {
+  background-color: #008f5d;
+}
+
+/* Grid de Cards */
+.grid-estoque {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+/* Configurações Dinâmicas de Cores dos Cards baseado na escolha */
+.card-estoque {
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card-estoque:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+}
+
+.status-baixo-card { background-color: #fff5f5; border-color: #feb2b2; }
+.status-medio-card { background-color: #fffbeb; border-color: #fde68a; }
+.status-alto-card { background-color: #f0fdf4; border-color: #bbf7d0; }
+
+.card-estoque-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.item-nome {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #2d3748;
+  font-weight: 600;
+}
+
+.badge-status {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: white;
+}
+
+.bg-baixo { background-color: #e53e3e; }
+.bg-medio { background-color: #d97706; }
+.bg-alto { background-color: #00a86b; }
+
+.card-estoque-corpo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.numero-qtd {
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: #1a202c;
+}
+
+.unidade-texto {
+  color: #718096;
+  font-size: 1.05rem;
+  margin-left: 6px;
+}
+
+.controles-rapidos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.btn-seta {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  background: white;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  transition: background 0.1s;
+}
+
+.btn-seta:hover {
+  background: #f7fafc;
+}
+
+.detalhes-compra-valores {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #4a5568;
+  border-top: 1px solid rgba(0,0,0,0.04);
+  padding-top: 8px;
+}
+
+.detalhes-compra-valores p {
+  margin: 4px 0;
+}
+
+.card-estoque-acoes {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn-acao-editar { background: none; border: none; color: #3182ce; cursor: pointer; font-size: 0.9rem; font-weight: 500; }
+.btn-acao-excluir { background: none; border: none; color: #e53e3e; cursor: pointer; font-size: 0.9rem; font-weight: 500; }
+
+/* Overlay de Fundo para o Modal Centralizado */
+.modal-overlay-estoque {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+/* Modal Centralizado Perfeitamente */
+.modal-conteudo-estoque {
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  animation: surgimento 0.25s ease-out;
+}
+
+@keyframes surgimento {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-conteudo-estoque h2 {
+  margin-top: 0;
+  color: #1a202c;
+  margin-bottom: 22px;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.campo-grupo-estoque {
+  margin-bottom: 16px;
+}
+
+.campo-grupo-estoque label, .campo-flex label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: #4a5568;
+  font-size: 0.95rem;
+}
+
+.campo-grupo-estoque input, .campo-flex input, .campo-flex select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e0;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 1rem;
+}
+
+.linha-dupla-estoque {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.campo-flex {
+  flex: 1;
+}
+
+/* Componente de Nível Manual (Botões de Opção) */
+.botoes-nivel-container {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-nivel-opcao {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #cbd5e0;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-nivel-opcao.alto:hover, .btn-nivel-opcao.alto.ativo { background-color: #e6fffa; border-color: #319795; color: #234e52; }
+.btn-nivel-opcao.medio:hover, .btn-nivel-opcao.medio.ativo { background-color: #fffaf0; border-color: #dd6b20; color: #7b341e; }
+.btn-nivel-opcao.baixo:hover, .btn-nivel-opcao.baixo.ativo { background-color: #fff5f5; border-color: #e53e3e; color: #742a2a; }
+
+.botoes-form-estoque {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-cancelar-est { background-color: #edf2f7; color: #4a5568; border: none; padding: 11px 22px; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 1rem; }
+.btn-salvar-est { background-color: #00a86b; color: white; border: none; padding: 11px 22px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; }

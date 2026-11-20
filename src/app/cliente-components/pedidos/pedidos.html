@@ -1,68 +1,92 @@
-<div style="padding: 40px; box-sizing: border-box; margin-left: 260px">
+<div class="modulo-container-centralizado">
 
-  <div style="margin-bottom: 32px;">
-    <h1 style="margin: 0; font-size: 2rem; font-weight: 700; color: #0f172a;">Meus Pedidos</h1>
-    <p style="margin: 6px 0 0 0; color: #64748b; font-size: 1rem;">Acompanhe o status dos seus pedidos em tempo real</p>
-  </div>
+  <div class="conteudo-central-restrito">
 
-  <div *ngIf="meusPedidos && meusPedidos.length > 0">
-    <div class="card-pedido" *ngFor="let pedido of meusPedidos">
-
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: #0f172a;">Pedido #{{ pedido.numeroPedido }}</h3>
-        <span class="badge-status">{{ pedido.status }}</span>
-      </div>
-
-      <p style="margin: 0 0 20px 0; font-size: 0.85rem; color: #64748b;">{{ pedido.dataHora }}</p>
-
-      <div style="margin-bottom: 20px;">
-        <p style="margin: 0 0 12px 0; font-size: 0.9rem; font-weight: 600; color: #64748b;">Itens:</p>
-        <div *ngFor="let item of pedido.itens" style="display: flex; justify-content: space-between; font-size: 1rem; color: #334155; margin-bottom: 8px;">
-          <span>{{ item.quantidade }}x {{ item.nome || item.produto }}</span>
-          <span>R$ {{ (item.preco * item.quantidade).toFixed(2) }}</span>
-        </div>
-      </div>
-
-      <div class="endereco-bloco" *ngIf="pedido.tipoEntrega === 'Entrega'">
-        <p style="margin: 0 0 6px 0; font-size: 0.9rem; font-weight: 700; color: #0f172a;">Endereço de entrega:</p>
-        <p style="margin: 0; font-size: 0.9rem; color: #64748b; line-height: 1.4;">
-          {{ pedido.rua }}, {{ pedido.numero }} - {{ pedido.bairro }}<br>
-          {{ pedido.cidade }}/{{ pedido.estado }}
-        </p>
-      </div>
-
-      <div class="codigo-entrega-bloco">
-        <p>Código de Entrega:</p>
-        <h2 class="codigo-numerico">{{ pedido.codigoEntrega || '3004204' }}</h2>
-        <p class="codigo-subtexto">Informe este código ao entregador</p>
-      </div>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-bottom: 20px;">
-        <span style="font-size: 1rem; color: #475569;">Total:</span>
-        <span style="font-size: 1.75rem; font-weight: 700; color: #00875a;">R$ {{ pedido.total?.toFixed(2) }}</span>
-      </div>
-
-      <div class="linha-progresso">
-        <div class="passo-status" [class.status-checked]="pedido.status === 'Recebido' || pedido.status === 'Na Cozinha' || pedido.status === 'Pronto' || pedido.status === 'Em entrega' || pedido.status === 'entregue'">
-          Recebido
-        </div>
-        <div class="passo-status" [class.status-checked]="pedido.status === 'Na Cozinha' || pedido.status === 'Pronto' || pedido.status === 'Em entrega' || pedido.status === 'entregue'">
-          Na Cozinha
-        </div>
-        <div class="passo-status" [class.status-checked]="pedido.status === 'Pronto' || pedido.status === 'Em entrega' || pedido.status === 'entregue'">
-          Pronto p/ Servir
-        </div>
-        <div class="passo-status" [class.status-checked]="pedido.status === 'entregue'">
-          Concluído
-        </div>
-      </div>
-
+    <div class="header-secao">
+      <h1>Meus Pedidos</h1>
+      <p>Acompanhe o status dos seus pedidos em tempo real</p>
     </div>
-  </div>
 
-  <div class="tela-vazia" *ngIf="!meusPedidos || meusPedidos.length === 0">
-    <span style="font-size: 3rem; display: block; margin-bottom: 12px;">📋</span>
-    <p>Você não possui pedidos em andamento.</p>
+    <div *ngIf="meusPedidos && meusPedidos.length > 0" class="lista-pedidos-wrapper">
+      <div class="card-pedido" *ngFor="let pedido of meusPedidos">
+
+        <div class="topo-pedido-row">
+          <h3>Pedido #{{ pedido.numeroPedido }}</h3>
+          <span class="badge-status">{{ pedido.status }}</span>
+        </div>
+
+        <p class="cliente-pedido-txt" *ngIf="pedido.nomeCliente">
+          <strong>Cliente:</strong> {{ pedido.nomeCliente }}
+        </p>
+
+        <p class="data-pedido-txt">{{ pedido.dataHora }}</p>
+
+        <div class="itens-pedido-container">
+          <p class="rotulo-secao-itens">Itens:</p>
+          <div *ngFor="let item of pedido.itens" class="item-pedido-linha">
+            <span>{{ item.quantidade }}x {{ item.nome || item.produto }}</span>
+            <span>{{ (item.preco * item.quantidade) | currency:'BRL' }}</span>
+          </div>
+        </div>
+
+        <div class="endereco-bloco" *ngIf="pedido.tipoEntrega === 'Entrega'">
+          <p class="titulo-endereco-entrega">Endereço de entrega:</p>
+          <p class="linhas-endereco-detalhe">
+            {{ pedido.rua }}, {{ pedido.numero }} - {{ pedido.bairro }}<br>
+            {{ pedido.cidade }}/{{ pedido.estado }}
+          </p>
+        </div>
+
+        <div class="codigo-entrega-bloco" *ngIf="pedido.tipoEntrega === 'Entrega' || pedido.tipoEntrega === 'Retirada no Local'">
+          <p>{{ pedido.tipoEntrega === 'Entrega' ? 'Código de Entrega:' : 'Código de Retirada:' }}</p>
+          <h2 class="codigo-numerico">{{ pedido.codigoEntrega || '3004204' }}</h2>
+          <p class="codigo-subtexto">
+            {{ pedido.tipoEntrega === 'Entrega' ? 'Informe este código ao entregador' : 'Apresente este código no balcão' }}
+          </p>
+        </div>
+
+        <div class="total-pedido-checkout-row">
+          <span class="label-total">Total:</span>
+          <span class="valor-total-verde">{{ pedido.total | currency:'BRL' }}</span>
+        </div>
+
+        <div class="linha-progresso">
+
+          <div class="passo-status"
+               [class.status-checked]="pedido.status === 'Recebido' || pedido.status === 'Preparando' || pedido.status === 'Transportando' || pedido.status === 'Entregue' || pedido.status === 'entregue' || pedido.status === 'Na Cozinha' || pedido.status === 'Pronto'">
+            Recebido
+          </div>
+
+          <div class="passo-status"
+               [class.status-checked]="pedido.status === 'Preparando' || pedido.status === 'Transportando' || pedido.status === 'Entregue' || pedido.status === 'entregue' || pedido.status === 'Na Cozinha' || pedido.status === 'Pronto'">
+            Preparando
+          </div>
+
+          <ng-container *ngIf="pedido.tipoEntrega === 'Entrega'">
+            <div class="passo-status" [class.status-checked]="pedido.status === 'Transportando' || pedido.status === 'Entregue' || pedido.status === 'entregue'">
+              Transportando
+            </div>
+            <div class="passo-status" [class.status-checked]="pedido.status === 'Entregue' || pedido.status === 'entregue'">
+              Entregue
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="pedido.tipoEntrega !== 'Entrega'">
+            <div class="passo-status" [class.status-checked]="pedido.status === 'Entregue' || pedido.status === 'entregue' || pedido.status === 'Pronto'">
+              Entregue
+            </div>
+          </ng-container>
+
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tela-vazia" *ngIf="!meusPedidos || meusPedidos.length === 0">
+      <span class="icone-tela-vazia">📋</span>
+      <p>Você não possui pedidos em andamento.</p>
+    </div>
+
   </div>
 
 </div>

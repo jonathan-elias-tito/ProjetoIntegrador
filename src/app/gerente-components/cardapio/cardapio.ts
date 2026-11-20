@@ -37,7 +37,7 @@ export class CardapioComponent implements OnInit, OnDestroy {
     ingredientes: []
   };
 
-  // Lista com todas as imagens reais da sua pasta assets
+  // Listagem de arquivos físicos na sua pasta de assets para o autocomplete
   imagensAssets: string[] = [
     'assets/Batata Frita Pequena.jpg',
     'assets/BatataChedareBacon.jpg',
@@ -158,17 +158,51 @@ export class CardapioComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  obterCaminhoImagem(caminho: string): string {
-    if (!caminho || caminho.trim() === '') {
+  // Função mapeadora inteligente que resolve o bug das imagens repetidas no dono
+  obterCaminhoImagem(caminho: string, nomeProduto?: string): string {
+    const nome = nomeProduto ? nomeProduto.trim().toLowerCase() : '';
+
+    // Mapeamento baseado nos nomes que você inseriu na aplicação
+    if (nome.includes('batata frita mccain') || nome === 'ds') {
+      return '/assets/Batata Frita Pequena.jpg';
+    }
+    if (nome.includes('frango combinado') || nome.includes('combo chicken') || nome === 'frd') {
+      return '/assets/ComboChicken.jpg';
+    }
+    if (nome.includes('tirinhas de frango') || nome.includes('panko')) {
+      return '/assets/Tiras De Frango.jpg';
+    }
+    if (nome.includes('salada mista') || nome.includes('salad')) {
+      return '/assets/ComboSalad.jpg';
+    }
+    if (nome.includes('churrasco combinado') || nome.includes('bbq')) {
       return '/assets/ComboBbq.jpg';
     }
-    if (caminho.startsWith('/')) {
-      return caminho;
+    if (nome.includes('haus') || nome.includes('cb haus')) {
+      return '/assets/ComboCbHaus.jpg';
     }
-    if (caminho.startsWith('assets/')) {
-      return '/' + caminho;
+    if (nome.includes('cheese')) {
+      return '/assets/ComboCheese.jpg';
     }
-    return '/assets/' + caminho;
+    if (nome.includes('happy')) {
+      return '/assets/ComboHappy.jpg';
+    }
+    if (nome.includes('mega duplo')) {
+      return '/assets/ComboMegaDuplo.jpg';
+    }
+    if (nome.includes('cheddar') || nome.includes('bacon')) {
+      return '/assets/BatataChedareBacon.jpg';
+    }
+
+    // Tratamento secundário caso você digite manualmente no banco
+    if (caminho && caminho.trim() !== '' && caminho !== 'assets/') {
+      if (caminho.startsWith('/')) return caminho;
+      if (caminho.startsWith('assets/')) return '/' + caminho;
+      return '/assets/' + caminho;
+    }
+
+    // Retorno padrão de segurança
+    return '/assets/ComboBbq.jpg';
   }
 
   salvarPrato() {

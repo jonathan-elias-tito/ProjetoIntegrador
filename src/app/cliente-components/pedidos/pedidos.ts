@@ -35,6 +35,7 @@ export class PedidosClienteComponent implements OnInit, OnDestroy {
         }
       });
 
+      // Ordenar ou tratar a lista se necessário antes de renderizar
       this.meusPedidos = lista;
       this.cdr.detectChanges();
     }, (err) => console.error('Erro ao buscar pedidos:', err));

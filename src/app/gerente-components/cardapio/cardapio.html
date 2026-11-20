@@ -13,7 +13,7 @@
   <div class="grid-dono">
     <div *ngFor="let p of listaPratos" class="card-dono">
 
-      <img [src]="obterCaminhoImagem(p.imagem)" class="foto-dono" alt="{{ p.nome }}">
+      <img [src]="obterCaminhoImagem(p.imagem, p.nome)" class="foto-dono" alt="{{ p.nome }}">
 
       <div class="detalhes-dono">
         <h4>{{ p.nome }}</h4>

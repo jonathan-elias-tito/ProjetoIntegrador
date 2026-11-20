@@ -2,25 +2,16 @@ import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angula
 import { CommonModule } from '@angular/common';
 import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
 
-interface PedidoCliente {
-  numero: string;
-  status: string;
-  corStatus: string;
-}
-
 interface Cliente {
   id: string;
   nome: string;
   inicial: string;
   totalPedidos: number;
   totalGasto: number;
-  ultimoPedido: PedidoCliente;
   formaPagamento: string;
-  // 🌟 ADICIONADO: Propriedades exatas mapeadas para o seu HTML antigo
-  meioPagamento: string;
   ultimoPedidoCodigo: string;
-  temPedidoAtivo: boolean;
-  statusVinculo: string;
+  tipoConsumo: string;      // Nova funcionalidade mapeada
+  foiEntregue: boolean;     // Nova funcionalidade mapeada
 }
 
 @Component({
@@ -61,62 +52,36 @@ export class ClientesComponent implements OnInit, OnDestroy {
           const nomeCliente = dados['nomeCompleto'] || dados['cliente'] || dados['nomeCliente'] || 'Cliente Anônimo';
           const valorPedido = Number(dados['total'] || dados['valorTotal'] || 0);
 
-          // Tratamento de Status e Cores das Badges
-          const statusRaw = (dados['status'] || 'recebido').toLowerCase().trim();
-          let statusFormatado = 'Aguardando';
-          let corBadge = '#0056cc';
+          // Mapeamento dinâmico inteligente das novas propriedades
+          const tipoOrigem = dados['tipoConsumo'] || dados['tipo'] || dados['origem'] || 'Entrega';
 
-          if (statusRaw === 'recebido') {
-            statusFormatado = 'Recebido';
-            corBadge = '#0056cc';
-          } else if (statusRaw === 'preparando') {
-            statusFormatado = 'Em Preparação';
-            corBadge = '#dd6b20';
-          } else if (statusRaw === 'pronto') {
-            statusFormatado = 'Pronto';
-            corBadge = '#38a169';
-          }
+          const statusRaw = (dados['status'] || 'recebido').toLowerCase().trim();
+          const verifEntregue = statusRaw === 'entregue' || statusRaw === 'finalizado' || statusRaw === 'pronto';
 
           const pagamento = dados['formaPagamento'] || dados['pagamento'] || 'NÃO INFORMADO';
           const numPedidoReal = dados['numeroPedido'] || docSnap.id.substring(0, 4).toUpperCase();
-
-          // Define se o cliente tem um pedido rolando no dia
-          const pedidoAtivo = statusRaw !== 'entregue' && statusRaw !== 'finalizado';
 
           if (!mapaClientes[nomeCliente]) {
             mapaClientes[nomeCliente] = {
               id: docSnap.id.substring(0, 6).toUpperCase(),
               nome: nomeCliente,
               inicial: nomeCliente.charAt(0).toUpperCase(),
-              totalPedidos: 0,
-              totalGasto: 0,
-              ultimoPedido: {
-                numero: `#${numPedidoReal}`,
-                status: statusFormatado,
-                corStatus: corBadge
-              },
+              totalPedidos: 1,
+              totalGasto: valorPedido,
               formaPagamento: pagamento,
-              // Mapeamentos para as variáveis reclamadas no erro do HTML:
-              meioPagamento: pagamento,
               ultimoPedidoCodigo: numPedidoReal,
-              temPedidoAtivo: pedidoAtivo,
-              statusVinculo: statusFormatado
+              tipoConsumo: tipoOrigem,
+              foiEntregue: verifEntregue
             };
           } else {
-            // Se o cliente já está no mapa, atualiza os dados com base no pedido mais recente encontrado
-            mapaClientes[nomeCliente].ultimoPedido = {
-              numero: `#${numPedidoReal}`,
-              status: statusFormatado,
-              corStatus: corBadge
-            };
-            mapaClientes[nomeCliente].meioPagamento = pagamento;
+            // Incrementa acumulados e atualiza com informações do pedido mais recente
+            mapaClientes[nomeCliente].totalPedidos += 1;
+            mapaClientes[nomeCliente].totalGasto += valorPedido;
+            mapaClientes[nomeCliente].formaPagamento = pagamento;
             mapaClientes[nomeCliente].ultimoPedidoCodigo = numPedidoReal;
-            mapaClientes[nomeCliente].temPedidoAtivo = pedidoAtivo || mapaClientes[nomeCliente].temPedidoAtivo;
-            mapaClientes[nomeCliente].statusVinculo = statusFormatado;
+            mapaClientes[nomeCliente].tipoConsumo = tipoOrigem;
+            mapaClientes[nomeCliente].foiEntregue = verifEntregue;
           }
-
-          mapaClientes[nomeCliente].totalPedidos += 1;
-          mapaClientes[nomeCliente].totalGasto += valorPedido;
         }
       });
 
