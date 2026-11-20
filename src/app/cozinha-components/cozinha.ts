@@ -1,8 +1,10 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { Firestore, collection, onSnapshot, doc, updateDoc } from '@angular/fire/firestore';
-import { FaturamentoService } from '../services/faturamento';
+import { Subscription } from 'rxjs';
+import { PedidoService } from '../services/pedido';
+import { DashboardService } from '../services/dashboard';
+import { mensagemDeErro } from '../services/api';
 
 @Component({
   selector: 'app-cozinha',
@@ -12,10 +14,10 @@ import { FaturamentoService } from '../services/faturamento';
   styleUrl: './cozinha.css'
 })
 export class CozinhaComponent implements OnInit, OnDestroy {
-  private firestore: Firestore = inject(Firestore);
+  private pedidoService = inject(PedidoService);
+  private dashboardService = inject(DashboardService);
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
   private router: Router = inject(Router);
-  private faturamentoService = inject(FaturamentoService);
 
   pedidosRecebidos: any[] = [];
   pedidosPreparando: any[] = [];
@@ -24,8 +26,8 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   lojaAberta: boolean = true;
   expedienteEncerrado: boolean = false;
 
-  private unsubPedidos: any;
-  private unsubStatus: any;
+  private subPedidos?: Subscription;
+  private subStatus?: Subscription;
 
   ngOnInit(): void {
     this.ouvirStatusLoja();
@@ -33,17 +35,14 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.unsubPedidos) this.unsubPedidos();
-    if (this.unsubStatus) this.unsubStatus();
+    this.subPedidos?.unsubscribe();
+    this.subStatus?.unsubscribe();
   }
 
   ouvirStatusLoja(): void {
-    const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
-    this.unsubStatus = onSnapshot(statusRef, (docSnap) => {
-      if (docSnap.exists()) {
-        this.lojaAberta = docSnap.data()['aberto'] ?? true;
-        this.verificarFimExpediente();
-      }
+    this.subStatus = this.dashboardService.getRestauranteStatusRealtime().subscribe(aberto => {
+      this.lojaAberta = aberto ?? true;
+      this.verificarFimExpediente();
     });
   }
 
@@ -57,29 +56,26 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   }
 
   ouvirPedidosCozinha(): void {
-    const pedidosRef = collection(this.firestore, 'pedidos');
+    this.subPedidos = this.pedidoService.observarPedidos().subscribe({
+      next: (lista) => {
+        const recebidos: any[] = [];
+        const preparando: any[] = [];
+        const prontos: any[] = [];
 
-    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
-      const recebidos: any[] = [];
-      const preparando: any[] = [];
-      const prontos: any[] = [];
-
-      snapshot.forEach(docSnap => {
-        if (docSnap.exists()) {
-          const dados = docSnap.data();
-
+        // Mais antigos primeiro (fila de preparo)
+        [...(lista || [])].reverse().forEach(dados => {
           const pedido = {
-            id: docSnap.id,
-            numeroPedido: dados['numeroPedido'] || '00000',
-            dataHora: dados['dataHora'] || '',
-            status: dados['status'] || 'Recebido',
-            tipoEntrega: dados['tipoEntrega'] || 'Entrega',
-            nomeCliente: dados['nomeCompleto'] || dados['nomeCliente'] || 'Cliente Sem Nome',
-            rua: dados['rua'] || '',
-            numero: dados['numero'] || '',
-            bairro: dados['bairro'] || '',
-            itens: dados['itens'] || [],
-            total: dados['total'] || 0
+            id: dados.id,
+            numeroPedido: dados.numeroPedido || '00000',
+            dataHora: dados.dataHora || '',
+            status: dados.status || 'Recebido',
+            tipoEntrega: dados.tipoEntrega || 'Entrega',
+            nomeCliente: dados.nomeCompleto || 'Cliente Sem Nome',
+            rua: dados.rua || '',
+            numero: dados.numero || '',
+            bairro: dados.bairro || '',
+            itens: dados.itens || [],
+            total: dados.total || 0
           };
 
           const statusLimpo = pedido.status.toLowerCase().trim();
@@ -91,14 +87,15 @@ export class CozinhaComponent implements OnInit, OnDestroy {
           } else if (statusLimpo === 'pronto') {
             prontos.push(pedido);
           }
-        }
-      });
+        });
 
-      this.pedidosRecebidos = recebidos;
-      this.pedidosPreparando = preparando;
-      this.pedidosProntos = prontos;
+        this.pedidosRecebidos = recebidos;
+        this.pedidosPreparando = preparando;
+        this.pedidosProntos = prontos;
 
-      this.verificarFimExpediente();
+        this.verificarFimExpediente();
+      },
+      error: (err) => console.error('Erro ao buscar pedidos da cozinha:', err)
     });
   }
 
@@ -106,29 +103,35 @@ export class CozinhaComponent implements OnInit, OnDestroy {
     this.router.navigate(['/']);
   }
 
-  async comecarPreparar(pedidoId: string) {
-    const pedidoDoc = doc(this.firestore, 'pedidos', pedidoId);
-    await updateDoc(pedidoDoc, { status: 'Preparando' });
-  }
-
-  async finalizarPreparo(pedidoId: string) {
-    const pedidoDoc = doc(this.firestore, 'pedidos', pedidoId);
-    await updateDoc(pedidoDoc, { status: 'Pronto' });
-  }
-
-  async despacharParaSalao(pedidoId: string) {
-    const pedido = this.pedidosProntos.find(p => p.id === pedidoId);
-    const pedidoDoc = doc(this.firestore, 'pedidos', pedidoId);
-    await updateDoc(pedidoDoc, { status: 'Finalizado' });
-
-    if (pedido) {
-      const valorDoPedido = pedido.total || 0;
-      await this.faturamentoService.somarAoFaturamentoDiario(valorDoPedido);
+  private async mudarStatus(pedidoId: number, status: string) {
+    try {
+      await this.pedidoService.atualizarStatus(pedidoId, status);
+      this.ouvirPedidosCozinhaAgora();
+    } catch (err) {
+      alert(mensagemDeErro(err));
     }
   }
 
-  async entregarParaMotoboy(pedidoId: string) {
-    const pedidoDoc = doc(this.firestore, 'pedidos', pedidoId);
-    await updateDoc(pedidoDoc, { status: 'Aguardando Coleta' });
+  /** Recarrega na hora, sem esperar o próximo ciclo de atualização. */
+  private ouvirPedidosCozinhaAgora(): void {
+    this.subPedidos?.unsubscribe();
+    this.ouvirPedidosCozinha();
+  }
+
+  comecarPreparar(pedidoId: number) {
+    return this.mudarStatus(pedidoId, 'Preparando');
+  }
+
+  finalizarPreparo(pedidoId: number) {
+    return this.mudarStatus(pedidoId, 'Pronto');
+  }
+
+  /** Salão / Retirada: o back-end soma o valor ao faturamento do dia. */
+  despacharParaSalao(pedidoId: number) {
+    return this.mudarStatus(pedidoId, 'Finalizado');
+  }
+
+  entregarParaMotoboy(pedidoId: number) {
+    return this.mudarStatus(pedidoId, 'Aguardando Coleta');
   }
 }

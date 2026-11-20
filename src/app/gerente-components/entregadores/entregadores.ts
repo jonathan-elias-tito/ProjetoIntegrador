@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
+import { PedidoService } from '../../services/pedido';
 
 @Component({
   selector: 'app-entregadores',
@@ -10,7 +11,7 @@ import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
   styleUrl: './entregadores.css'
 })
 export class EntregadoresComponent implements OnInit, OnDestroy {
-  private firestore: Firestore = inject(Firestore);
+  private pedidoService = inject(PedidoService);
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   // Variáveis declaradas exatamente como o HTML precisa
@@ -18,29 +19,26 @@ export class EntregadoresComponent implements OnInit, OnDestroy {
   pedidosEmRota: any[] = [];
   pedidosEntregues: any[] = [];
 
-  private unsubPedidos: any;
+  private subPedidos?: Subscription;
 
   ngOnInit(): void {
     this.ouvirPedidosEntregas();
   }
 
   ngOnDestroy(): void {
-    if (this.unsubPedidos) this.unsubPedidos();
+    this.subPedidos?.unsubscribe();
   }
 
   ouvirPedidosEntregas(): void {
-    const pedidosRef = collection(this.firestore, 'pedidos');
-
-    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
+    this.subPedidos = this.pedidoService.observarPedidos().subscribe((lista) => {
       const aguardando: any[] = [];
       const emRota: any[] = [];
       const entregues: any[] = [];
 
-      snapshot.forEach(docSnap => {
-        if (docSnap.exists()) {
-          const dados = docSnap.data();
+      (lista || []).forEach((dados: any) => {
+        {
           const pedido = {
-            id: docSnap.id,
+            id: dados['id'],
             numeroPedido: dados['numeroPedido'] || '00000',
             status: dados['status'] || 'Recebido',
             tipoEntrega: dados['tipoEntrega'] || 'Entrega',

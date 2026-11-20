@@ -40,6 +40,31 @@
       </div>
       <div class="card-value">R$ {{ custosTotais.toFixed(2) }}</div>
       <div class="card-subtitle-info">Água, luz, pessoal, impostos</div>
+
+      <button type="button" class="btn-editar-custos" *ngIf="!editandoCustos" (click)="abrirEdicaoCustos()">
+        ✏️ Editar custos
+      </button>
+
+      <form class="form-custos" *ngIf="editandoCustos" (ngSubmit)="salvarCustos()">
+        <label>Água (R$)
+          <input type="number" min="0" step="0.01" name="custoAgua" [(ngModel)]="formCustos.custoAgua" required>
+        </label>
+        <label>Luz / Energia (R$)
+          <input type="number" min="0" step="0.01" name="custoLuz" [(ngModel)]="formCustos.custoLuz" required>
+        </label>
+        <label>Funcionários (R$)
+          <input type="number" min="0" step="0.01" name="custoFuncionarios" [(ngModel)]="formCustos.custoFuncionarios" required>
+        </label>
+        <label>Impostos (R$)
+          <input type="number" min="0" step="0.01" name="custoImpostos" [(ngModel)]="formCustos.custoImpostos" required>
+        </label>
+        <div class="form-custos-acoes">
+          <button type="button" class="btn-cancelar-custos" (click)="cancelarEdicaoCustos()">Cancelar</button>
+          <button type="submit" class="btn-salvar-custos" [disabled]="salvandoCustos">
+            {{ salvandoCustos ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
     </div>
 
     <div class="metric-card">

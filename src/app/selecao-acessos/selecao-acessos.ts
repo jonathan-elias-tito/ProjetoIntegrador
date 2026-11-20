@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth';
+import { mensagemDeErro } from '../services/api';
 
 @Component({
   selector: 'app-selecao-acessos',
@@ -23,11 +24,10 @@ export class SelecaoAcessosComponent implements OnInit {
   nome: string = '';
 
   ngOnInit() {
-    // Ao iniciar a tela, verifica se o dono já possui sessão ativa salva no navegador
-    const donoJaLogado = localStorage.getItem('donoLogado') === 'true';
-    if (donoJaLogado) {
-      // Se sim, redireciona direto para o painel de gerenciamento (coloque aqui a rota real do seu painel)
-      this.router.navigate(['/gerente/dashboard']);
+    // Se o dono já tem sessão salva no navegador, vai direto para o painel.
+    // (O guard confere o token no back-end; se tiver expirado, volta para cá.)
+    if (this.authService.estaLogado()) {
+      this.router.navigate(['/dashboard']);
     }
   }
 
@@ -47,9 +47,8 @@ export class SelecaoAcessosComponent implements OnInit {
     }
 
     // Se o Dono clicar no botão, mas por algum motivo o ngOnInit não pegou, revalida aqui:
-    const donoJaLogado = localStorage.getItem('donoLogado') === 'true';
-    if (donoJaLogado) {
-      this.router.navigate(['/gerente/dashboard']);
+    if (this.authService.estaLogado()) {
+      this.router.navigate(['/dashboard']);
       return;
     }
 
@@ -88,22 +87,22 @@ export class SelecaoAcessosComponent implements OnInit {
         }
         await this.authService.cadastrar(this.email, this.senha, this.nome, 'dono');
         alert('Administrador cadastrado com sucesso!');
-
-        // Salva que o dono está logado após o cadastro bem-sucedido
-        localStorage.setItem('donoLogado', 'true');
-        this.router.navigate(['/gerente/dashboard']);
+        this.router.navigate(['/dashboard']);
       } else {
-        await this.authService.login(this.email, this.senha);
+        const usuario = await this.authService.login(this.email, this.senha);
 
-        // SALVA A SESSÃO DO DONO: Guarda permanentemente no navegador
-        localStorage.setItem('donoLogado', 'true');
+        if (usuario.cargo !== 'dono') {
+          alert('Este usuário não tem acesso ao painel do dono.');
+          await this.authService.logout();
+          return;
+        }
 
-        // Redireciona para o painel interno
-        this.router.navigate(['/gerente/dashboard']);
+        // Redireciona para o painel interno (o token fica salvo no navegador)
+        this.router.navigate(['/dashboard']);
       }
     } catch (error: any) {
       console.error('Erro administrativo:', error);
-      alert('Falha na autenticação do painel de gestão.');
+      alert(mensagemDeErro(error, 'Falha na autenticação do painel de gestão.'));
     }
   }
 }

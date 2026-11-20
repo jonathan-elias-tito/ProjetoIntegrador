@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
+import { PedidoService } from '../../services/pedido';
 
 @Component({
   selector: 'app-cliente-pedidos',
@@ -10,34 +11,31 @@ import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
   styleUrls: ['./pedidos.css']
 })
 export class PedidosClienteComponent implements OnInit, OnDestroy {
-  private firestore: Firestore = inject(Firestore);
+  private pedidoService = inject(PedidoService);
   private cdr = inject(ChangeDetectorRef);
 
   meusPedidos: any[] = [];
-  private unsubPedidos: any;
+  private subPedidos?: Subscription;
 
   ngOnInit(): void {
     this.ouvirPedidosDoCliente();
   }
 
   ngOnDestroy(): void {
-    if (this.unsubPedidos) this.unsubPedidos();
+    this.subPedidos?.unsubscribe();
   }
 
   ouvirPedidosDoCliente(): void {
-    const pedidosRef = collection(this.firestore, 'pedidos');
-
-    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
-      const lista: any[] = [];
-      snapshot.forEach(docSnap => {
-        if (docSnap.exists()) {
-          lista.push({ id: docSnap.id, ...docSnap.data() });
-        }
-      });
-
-      // Ordenar ou tratar a lista se necessário antes de renderizar
-      this.meusPedidos = lista;
-      this.cdr.detectChanges();
-    }, (err) => console.error('Erro ao buscar pedidos:', err));
+    this.subPedidos = this.pedidoService.observarPedidos().subscribe({
+      next: (lista) => {
+        // Mostra só os pedidos feitos neste navegador (o código de entrega é pessoal)
+        const meusIds: number[] = JSON.parse(localStorage.getItem('meus_pedidos') || '[]');
+        this.meusPedidos = (lista || [])
+          .filter(p => meusIds.includes(p.id))
+          .map(p => ({ ...p, nomeCliente: p.nomeCompleto }));
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Erro ao buscar pedidos:', err)
+    });
   }
 }

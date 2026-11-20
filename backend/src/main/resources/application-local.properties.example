@@ -1,0 +1,4 @@
+# Copie este arquivo para "application-local.properties" (mesma pasta)
+# e coloque a senha do MySQL do SEU computador.
+# O application-local.properties esta no .gitignore e NAO vai para o GitHub.
+spring.datasource.password=COLOQUE_SUA_SENHA_AQUI

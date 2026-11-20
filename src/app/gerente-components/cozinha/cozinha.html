@@ -25,7 +25,7 @@
     <div class="card-pedido-painel border-aguardando" *ngFor="let p of pedidosAguardando">
       <div class="topo-card-pedido">
         <div>
-          <h3 class="id-pedido-txt">Pedido #{{ p.id.substring(0, 4) }}</h3>
+          <h3 class="id-pedido-txt">Pedido #{{ p.numeroPedido }}</h3>
           <p class="nome-cliente-txt">{{ p.cliente }}</p>
         </div>
         <span class="badge-status-aguardando">Aguardando</span>
@@ -47,7 +47,7 @@
     <div class="card-pedido-painel border-preparando" *ngFor="let p of pedidosPreparando">
       <div class="topo-card-pedido">
         <div>
-          <h3 class="id-pedido-txt">Pedido #{{ p.id.substring(0, 4) }}</h3>
+          <h3 class="id-pedido-txt">Pedido #{{ p.numeroPedido }}</h3>
           <p class="nome-cliente-txt">{{ p.cliente }}</p>
         </div>
         <span class="badge-status-preparando">Em Preparação</span>
@@ -69,7 +69,7 @@
     <div class="card-pedido-painel border-pronto" *ngFor="let p of pedidosProntos">
       <div class="topo-card-pedido">
         <div>
-          <h3 class="id-pedido-txt">Pedido #{{ p.id.substring(0, 4) }}</h3>
+          <h3 class="id-pedido-txt">Pedido #{{ p.numeroPedido }}</h3>
           <p class="nome-cliente-txt">{{ p.cliente }}</p>
         </div>
         <span class="badge-status-pronto">Pronto</span>

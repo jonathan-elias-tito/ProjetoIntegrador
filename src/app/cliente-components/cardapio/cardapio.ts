@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, onSnapshot, doc, getDoc } from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
+import { CardapioService } from '../../services/cardapio';
+import { DashboardService } from '../../services/dashboard';
 
 @Component({
   selector: 'app-cliente-cardapio',
@@ -10,60 +12,51 @@ import { Firestore, collection, onSnapshot, doc, getDoc } from '@angular/fire/fi
   styleUrls: ['./cardapio.css']
 })
 export class CardapioClienteComponent implements OnInit, OnDestroy {
-  private firestore: Firestore = inject(Firestore);
+  private cardapioService = inject(CardapioService);
+  private dashboardService = inject(DashboardService);
   private cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   pratos: any[] = [];
-  private unsubPratos: any;
+  private subPratos?: Subscription;
 
   ngOnInit() {
-    const produtosRef = collection(this.firestore, 'cardapio');
-
-    this.unsubPratos = onSnapshot(produtosRef, (snapshot) => {
-      this.pratos = [];
-
-      snapshot.forEach(docSnap => {
-        if (docSnap.exists()) {
-          const dados = docSnap.data();
-
+    this.subPratos = this.cardapioService.getPratos().subscribe({
+      next: (lista) => {
+        this.pratos = (lista || []).map((dados: any) => {
           // Extrai apenas o texto do nome do ingrediente para o array de crachás
-          const ingredientesLimpos = (dados['ingredientes'] || []).map((ing: any) => {
+          const ingredientesLimpos = (dados.ingredientes || []).map((ing: any) => {
             return typeof ing === 'object' ? ing.nome : ing;
           });
 
           // Limpa barras iniciais para carregar a imagem local corretamente
-          let imgPath = dados['imagem'] || dados['imagemUrl'] || '';
+          let imgPath = dados.imagem || '';
           if (imgPath.startsWith('/')) {
             imgPath = imgPath.substring(1);
           }
 
-          this.pratos.push({
-            id: docSnap.id,
-            nome: dados['nome'] || 'Item sem nome',
-            descricao: dados['descricao'] || '', // 🚀 ADICIONADO: Puxa o campo de texto do banco de dados
-            preco: dados['preco'] || 0,
+          return {
+            id: dados.id,
+            nome: dados.nome || 'Item sem nome',
+            descricao: dados.descricao || '',
+            preco: dados.preco || 0,
             imagem: imgPath,
             ingredientes: ingredientesLimpos
-          });
-        }
-      });
-
-      this.cdr.detectChanges();
-    }, (error) => {
-      console.error('Erro ao buscar dados do cardápio:', error);
+          };
+        });
+        this.cdr.detectChanges();
+      },
+      error: (error) => console.error('Erro ao buscar dados do cardápio:', error)
     });
   }
 
   ngOnDestroy() {
-    if (this.unsubPratos) this.unsubPratos();
+    this.subPratos?.unsubscribe();
   }
 
   async adicionarAoCarrinho(produto: any) {
     try {
-      const statusRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
-      const statusSnap = await getDoc(statusRef);
-
-      if (statusSnap.exists() && statusSnap.data()['abrose'] === false || (statusSnap.exists() && statusSnap.data()['aberto'] === false)) {
+      const aberto = await this.dashboardService.estaAberto();
+      if (!aberto) {
         alert("O restaurante está fechado no momento.");
         return;
       }
@@ -85,6 +78,7 @@ export class CardapioClienteComponent implements OnInit, OnDestroy {
       alert(`${produto.nome} adicionado ao carrinho! 🎉`);
     } catch (err) {
       console.error("Erro ao adicionar item:", err);
+      alert('Não foi possível falar com o servidor. Tente novamente.');
     }
   }
 }

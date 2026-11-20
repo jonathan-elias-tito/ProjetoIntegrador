@@ -1,0 +1,13 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.metadata/
+bin/
+.vscode/
+
+# Senha local do banco (nunca enviar ao GitHub)
+src/main/resources/application-local.properties

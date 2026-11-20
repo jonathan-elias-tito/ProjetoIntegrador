@@ -53,17 +53,17 @@
         <div class="linha-progresso">
 
           <div class="passo-status"
-               [class.status-checked]="pedido.status === 'Recebido' || pedido.status === 'Preparando' || pedido.status === 'Transportando' || pedido.status === 'Entregue' || pedido.status === 'entregue' || pedido.status === 'Na Cozinha' || pedido.status === 'Pronto'">
+               [class.status-checked]="pedido.status === 'Recebido' || pedido.status === 'Preparando' || pedido.status === 'Transportando' || pedido.status === 'Em entrega' || pedido.status === 'Entregue' || pedido.status === 'entregue' || pedido.status === 'Na Cozinha' || pedido.status === 'Pronto'">
             Recebido
           </div>
 
           <div class="passo-status"
-               [class.status-checked]="pedido.status === 'Preparando' || pedido.status === 'Transportando' || pedido.status === 'Entregue' || pedido.status === 'entregue' || pedido.status === 'Na Cozinha' || pedido.status === 'Pronto'">
+               [class.status-checked]="pedido.status === 'Preparando' || pedido.status === 'Transportando' || pedido.status === 'Em entrega' || pedido.status === 'Entregue' || pedido.status === 'entregue' || pedido.status === 'Na Cozinha' || pedido.status === 'Pronto'">
             Preparando
           </div>
 
           <ng-container *ngIf="pedido.tipoEntrega === 'Entrega'">
-            <div class="passo-status" [class.status-checked]="pedido.status === 'Transportando' || pedido.status === 'Entregue' || pedido.status === 'entregue'">
+            <div class="passo-status" [class.status-checked]="pedido.status === 'Transportando' || pedido.status === 'Em entrega' || pedido.status === 'Entregue' || pedido.status === 'entregue'">
               Transportando
             </div>
             <div class="passo-status" [class.status-checked]="pedido.status === 'Entregue' || pedido.status === 'entregue'">

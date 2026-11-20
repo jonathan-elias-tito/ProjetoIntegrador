@@ -1,35 +1,60 @@
-import { Injectable } from '@angular/core';
-import { Firestore, collection, collectionData, doc, docData, setDoc } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, firstValueFrom } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { API_URL, atualizarPeriodicamente } from './api';
 
+export interface CustosFixos {
+  custoAgua: number;
+  custoLuz: number;
+  custoFuncionarios: number;
+  custoImpostos: number;
+}
+
+/** Status da loja (aberta/fechada), custos, fechamento do dia e faturamento. */
 @Injectable({
   providedIn: 'root'
 })
 export class DashboardService {
+  private http = inject(HttpClient);
+  private url = `${API_URL}/restaurante`;
 
-  constructor(private firestore: Firestore) { }
-
-  // Ouve o status do restaurante em tempo real usando docData
-  getRestauranteStatusRealtime(): Observable<any> {
-    const configDoc = doc(this.firestore, 'configuracoes/restaurante');
-    return docData(configDoc);
+  getStatus(): Observable<boolean> {
+    return this.http.get<{ aberto: boolean }>(`${this.url}/status`).pipe(map(r => r.aberto));
   }
 
-  // Grava o novo status (true/false) no Firestore
-  updateRestauranteStatus(aberto: boolean): Promise<void> {
-    const configDoc = doc(this.firestore, 'configuracoes/restaurante');
-    return setDoc(configDoc, { aberto: aberto }, { merge: true });
+  /** Status da loja atualizado periodicamente (substitui o onSnapshot). */
+  getRestauranteStatusRealtime(intervaloMs = 5000): Observable<boolean> {
+    return atualizarPeriodicamente(() => this.getStatus(), intervaloMs);
   }
 
-  // Busca a coleção de pedidos
-  getPedidos(): Observable<any[]> {
-    const pedidosRef = collection(this.firestore, 'pedidos');
-    return collectionData(pedidosRef, { idField: 'id' }) as Observable<any[]>;
+  estaAberto(): Promise<boolean> {
+    return firstValueFrom(this.getStatus());
   }
 
-  // Busca a coleção de estoque
-  getEstoque(): Observable<any[]> {
-    const estoqueRef = collection(this.firestore, 'estoque');
-    return collectionData(estoqueRef, { idField: 'id' }) as Observable<any[]>;
+  updateRestauranteStatus(aberto: boolean): Promise<any> {
+    return firstValueFrom(this.http.put(`${this.url}/status`, { aberto }));
+  }
+
+  /** Salva o relatório do dia, fecha a loja e limpa os pedidos. */
+  fecharLoja(relatorio: any): Promise<any> {
+    return firstValueFrom(this.http.post(`${this.url}/fechar`, relatorio));
+  }
+
+  /** Custos fixos do dia (água, luz, funcionários, impostos), salvos no banco. */
+  getCustos(): Promise<CustosFixos> {
+    return firstValueFrom(this.http.get<CustosFixos>(`${this.url}/custos`));
+  }
+
+  salvarCustos(custos: CustosFixos): Promise<CustosFixos> {
+    return firstValueFrom(this.http.put<CustosFixos>(`${this.url}/custos`, custos));
+  }
+
+  getFechamentos(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.url}/fechamentos`);
+  }
+
+  getFaturamento(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.url}/faturamento`);
   }
 }

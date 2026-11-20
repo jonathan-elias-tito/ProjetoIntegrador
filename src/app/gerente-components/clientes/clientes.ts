@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
+import { PedidoService } from '../../services/pedido';
 
 interface Cliente {
   id: string;
@@ -22,48 +23,44 @@ interface Cliente {
   styleUrls: ['./clientes.css']
 })
 export class ClientesComponent implements OnInit, OnDestroy {
-  private firestore: Firestore = inject(Firestore);
+  private pedidoService = inject(PedidoService);
   private cdr = inject(ChangeDetectorRef);
 
   clientes: Cliente[] = [];
   totalClientes: number = 0;
-  private unsubPedidos: any;
+  private subPedidos?: Subscription;
 
   ngOnInit(): void {
     this.escutarPedidosParaClientes();
   }
 
   ngOnDestroy(): void {
-    if (this.unsubPedidos) {
-      this.unsubPedidos();
-    }
+    this.subPedidos?.unsubscribe();
   }
 
   escutarPedidosParaClientes(): void {
-    const pedidosRef = collection(this.firestore, 'pedidos');
-
-    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
+    this.subPedidos = this.pedidoService.observarPedidos(5000).subscribe((lista) => {
       const mapaClientes: { [nome: string]: Cliente } = {};
 
-      snapshot.forEach((docSnap) => {
-        if (docSnap.exists()) {
-          const dados = docSnap.data();
+      // Do mais antigo para o mais recente, para "último pedido" ficar certo
+      [...(lista || [])].reverse().forEach((dados: any) => {
+        {
 
           const nomeCliente = dados['nomeCompleto'] || dados['cliente'] || dados['nomeCliente'] || 'Cliente Anônimo';
           const valorPedido = Number(dados['total'] || dados['valorTotal'] || 0);
 
           // Mapeamento dinâmico inteligente das novas propriedades
-          const tipoOrigem = dados['tipoConsumo'] || dados['tipo'] || dados['origem'] || 'Entrega';
+          const tipoOrigem = dados['tipoEntrega'] || dados['tipoPedido'] || 'Entrega';
 
           const statusRaw = (dados['status'] || 'recebido').toLowerCase().trim();
           const verifEntregue = statusRaw === 'entregue' || statusRaw === 'finalizado' || statusRaw === 'pronto';
 
           const pagamento = dados['formaPagamento'] || dados['pagamento'] || 'NÃO INFORMADO';
-          const numPedidoReal = dados['numeroPedido'] || docSnap.id.substring(0, 4).toUpperCase();
+          const numPedidoReal = dados['numeroPedido'] || String(dados['id']);
 
           if (!mapaClientes[nomeCliente]) {
             mapaClientes[nomeCliente] = {
-              id: docSnap.id.substring(0, 6).toUpperCase(),
+              id: String(dados['id']),
               nome: nomeCliente,
               inicial: nomeCliente.charAt(0).toUpperCase(),
               totalPedidos: 1,

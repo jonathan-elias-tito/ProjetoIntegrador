@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EstoqueService } from '../../services/estoque';
 import { Subscription } from 'rxjs';
-import { Firestore, collection, collectionData, doc, updateDoc } from '@angular/fire/firestore';
+import { mensagemDeErro } from '../../services/api';
 
 @Component({
   selector: 'app-estoque',
@@ -14,11 +14,9 @@ import { Firestore, collection, collectionData, doc, updateDoc } from '@angular/
 export class EstoqueComponent implements OnInit, OnDestroy {
   private estoqueService = inject(EstoqueService);
   private cdr = inject(ChangeDetectorRef);
-  private firestore = inject(Firestore);
 
   listaEstoque: any[] = [];
   private subEstoque!: Subscription;
-  private subPedidos!: Subscription;
 
   exibindoFormulario: boolean = false;
   modoEdicao: boolean = false;
@@ -42,7 +40,7 @@ export class EstoqueComponent implements OnInit, OnDestroy {
       error: (err) => console.error('Erro ao ler estoque:', err)
     });
 
-    this.escutarEBaixarPedidosDoFirestore();
+    // A baixa de estoque dos pedidos agora é feita pelo back-end ao criar o pedido.
   }
 
   abrirFormularioNovo() {
@@ -96,11 +94,10 @@ export class EstoqueComponent implements OnInit, OnDestroy {
       dataCompra: this.itemEmEdicao.dataCompra || new Date().toISOString().split('T')[0]
     };
 
-    if (this.modoEdicao && itemId) {
-      this.estoqueService.atualizarInsumo(itemId, dadosParaSalvar);
-    } else {
-      this.estoqueService.adicionarInsumo(dadosParaSalvar);
-    }
+    const operacao = this.modoEdicao && itemId
+      ? this.estoqueService.atualizarInsumo(itemId, dadosParaSalvar)
+      : this.estoqueService.adicionarInsumo(dadosParaSalvar);
+    operacao.catch(err => alert(mensagemDeErro(err, 'Erro ao salvar o item do estoque.')));
 
     this.exibindoFormulario = false;
     this.cdr.detectChanges();
@@ -109,7 +106,8 @@ export class EstoqueComponent implements OnInit, OnDestroy {
   deletarInsumo(item: any) {
     const itemId = item.id || item.uid;
     if (itemId && confirm('Deseja realmente excluir este item do estoque?')) {
-      this.estoqueService.deletarInsumo(itemId);
+      this.estoqueService.deletarInsumo(itemId)
+        .catch(err => alert(mensagemDeErro(err, 'Erro ao excluir o item.')));
     }
   }
 
@@ -119,67 +117,7 @@ export class EstoqueComponent implements OnInit, OnDestroy {
     return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : data;
   }
 
-  private escutarEBaixarPedidosDoFirestore() {
-    const pedidosRef = collection(this.firestore, 'pedidos');
-
-    this.subPedidos = collectionData(pedidosRef, { idField: 'id' }).subscribe({
-      next: (pedidos: any[]) => {
-        pedidos.forEach((pedido: any) => {
-          // Processa apenas se o pedido for novo no estoque ('pendente')
-          if (pedido && pedido.itens && pedido.statusEstoque === 'pendente') {
-
-            pedido.itens.forEach((itemComprado: any) => {
-
-              // 1. ABATIMENTO DIRETO (Ex: Bebida pronta / item de venda direta como "Coca Cola")
-              const insumoDireto = this.listaEstoque.find(
-                i => i.nome.toLowerCase().trim() === itemComprado.nome.toLowerCase().trim()
-              );
-
-              if (insumoDireto) {
-                const idInsumo = insumoDireto.id || insumoDireto.uid;
-                const quantidadePedida = itemComprado.quantidade || 1;
-                const novaQtd = Math.max(0, insumoDireto.quantidade - quantidadePedida);
-
-                this.estoqueService.atualizarInsumo(idInsumo, { ...insumoDireto, quantidade: novaQtd });
-              }
-
-              // 2. ABATIMENTO POR INGREDIENTE DO CARDÁPIO (Ex: "Frango Combinado" -> Abate "Frango" e "Pão Brioche")
-              if (itemComprado.ingredientes && Array.isArray(itemComprado.ingredientes)) {
-                itemComprado.ingredientes.forEach((ing: any) => {
-                  const insumoReceita = this.listaEstoque.find(
-                    i => i.nome.toLowerCase().trim() === ing.nome.toLowerCase().trim()
-                  );
-
-                  if (insumoReceita) {
-                    const idInsumoReceita = insumoReceita.id || insumoReceita.uid;
-                    // Se o item no estoque estiver em Quilo (kg) e a receita em Gramas (g), divide por 1000
-                    const fator = insumoReceita.unidade.includes('(kg)') ? 1000 : 1;
-                    const valorDesconto = (ing.quantidade / fator) * (itemComprado.quantidade || 1);
-
-                    const novaQtd = Math.max(0, insumoReceita.quantidade - valorDesconto);
-                    this.estoqueService.atualizarInsumo(idInsumoReceita, {
-                      ...insumoReceita,
-                      quantidade: Number(novaQtd.toFixed(2))
-                    });
-                  }
-                });
-              }
-            });
-
-            // Atualiza o marcador para evitar dupla subtração
-            const docRef = doc(this.firestore, `pedidos/${pedido.id}`);
-            updateDoc(docRef, { statusEstoque: 'baixado' }).catch(err =>
-              console.error('Erro ao atualizar status do pedido no banco:', err)
-            );
-          }
-        });
-      },
-      error: (err) => console.error('Erro na sincronização de pedidos:', err)
-    });
-  }
-
   ngOnDestroy() {
     if (this.subEstoque) this.subEstoque.unsubscribe();
-    if (this.subPedidos) this.subPedidos.unsubscribe();
   }
 }

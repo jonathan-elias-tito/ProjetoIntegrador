@@ -1,59 +1,52 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, Subject, firstValueFrom, merge } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+import { API_URL, atualizarPeriodicamente } from './api';
 
 @Injectable({
   providedIn: 'root'
 })
 export class EstoqueService {
-  private firestore = inject(Firestore);
+  private http = inject(HttpClient);
+  private url = `${API_URL}/estoque`;
 
-  getInsumos(): Observable<any[]> {
-    return new Observable((subscriber) => {
-      const colRef = collection(this.firestore, 'estoque');
+  /** Avisa as telas para recarregar logo depois de salvar/excluir. */
+  private recarregar$ = new Subject<void>();
 
-      // 🔥 Usamos onSnapshot diretamente. Adeus erro de tipo de Query!
-      const unsubscribe = onSnapshot(colRef,
-        (snapshot) => {
-          const itens = snapshot.docs.map(doc => {
-            const item = doc.data();
-            return {
-              id: doc.id,
-              nome: item['nome'] || '',
-              quantidade: item['quantidade'] || 0,
-              unidade: item['unidade'] || 'Quilogramas (kg)',
-              custoPorKg: item['custoPorKg'] || 0,
-              ultimaCompra: item['ultimaCompra'] || '',
-              ultimaVerificacao: item['ultimaVerificacao'] || ''
-            };
-          });
-          subscriber.next(itens);
-        },
-        (error) => subscriber.error(error)
-      );
+  listar(): Observable<any[]> {
+    return this.http.get<any[]>(this.url);
+  }
 
-      return () => unsubscribe();
-    });
+  /** Estoque atualizado periodicamente e logo após cada alteração. */
+  getInsumos(intervaloMs = 5000): Observable<any[]> {
+    return merge(
+      atualizarPeriodicamente(() => this.listar(), intervaloMs),
+      this.recarregar$.pipe(switchMap(() => this.listar()))
+    );
   }
 
   getDadosInsumos(): Observable<any[]> {
     return this.getInsumos();
   }
 
-  adicionarInsumo(novo: any) {
-    const colRef = collection(this.firestore, 'estoque');
-    const { id, ...dadosParaSalvar } = novo;
-    return addDoc(colRef, dadosParaSalvar);
+  async adicionarInsumo(novo: any): Promise<any> {
+    const { id, ...dados } = novo;
+    const r = await firstValueFrom(this.http.post(this.url, dados));
+    this.recarregar$.next();
+    return r;
   }
 
-  atualizarInsumo(id: string, atualizado: any) {
-    const documentoRef = doc(this.firestore, `estoque/${id}`);
-    const { id: _, ...dadosParaAtualizar } = atualizado;
-    return updateDoc(documentoRef, dadosParaAtualizar);
+  async atualizarInsumo(id: number | string, atualizado: any): Promise<any> {
+    const { id: _, ...dados } = atualizado;
+    const r = await firstValueFrom(this.http.put(`${this.url}/${id}`, dados));
+    this.recarregar$.next();
+    return r;
   }
 
-  deletarInsumo(id: string) {
-    const documentoRef = doc(this.firestore, `estoque/${id}`);
-    return deleteDoc(documentoRef);
+  async deletarInsumo(id: number | string): Promise<any> {
+    const r = await firstValueFrom(this.http.delete(`${this.url}/${id}`));
+    this.recarregar$.next();
+    return r;
   }
 }

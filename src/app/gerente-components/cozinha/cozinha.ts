@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
+import { Subscription } from 'rxjs';
+import { PedidoService } from '../../services/pedido';
 
 @Component({
   selector: 'app-cozinha',
@@ -10,7 +11,7 @@ import { Firestore, collection, onSnapshot } from '@angular/fire/firestore';
   styleUrls: ['./cozinha.css']
 })
 export class CozinhaComponent implements OnInit, OnDestroy {
-  private firestore: Firestore = inject(Firestore);
+  private pedidoService = inject(PedidoService);
   private cdr = inject(ChangeDetectorRef);
 
   qtdAguardando: number = 0;
@@ -21,36 +22,31 @@ export class CozinhaComponent implements OnInit, OnDestroy {
   pedidosPreparando: any[] = [];
   pedidosProntos: any[] = [];
 
-  private unsubPedidos: any;
+  private subPedidos?: Subscription;
 
   ngOnInit(): void {
     this.ouvirPedidosCozinha();
   }
 
   ngOnDestroy(): void {
-    if (this.unsubPedidos) {
-      this.unsubPedidos();
-    }
+    this.subPedidos?.unsubscribe();
   }
 
   ouvirPedidosCozinha(): void {
-    const pedidosRef = collection(this.firestore, 'pedidos');
-
-    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
+    this.subPedidos = this.pedidoService.observarPedidos().subscribe({ next: (lista) => {
       const temporarioAguardando: any[] = [];
       const temporarioPreparando: any[] = [];
       const temporarioProntos: any[] = [];
 
-      snapshot.forEach((docSnap) => {
-        if (docSnap.exists()) {
-          const dados = docSnap.data();
+      [...(lista || [])].reverse().forEach((dados: any) => {
+        {
 
           // Puxa o nome enviado pelo input do checkout do cliente
           const nomeDoCliente = dados['nomeCompleto'] || dados['cliente'] || 'Cliente Sem Nome';
 
           const pedidoFormatado = {
-            id: docSnap.id,
-            numeroPedido: dados['numeroPedido'] || docSnap.id.substring(0, 4).toUpperCase(),
+            id: dados['id'],
+            numeroPedido: dados['numeroPedido'] || String(dados['id']),
             cliente: nomeDoCliente,
             itens: dados['itens'] || [],
             tipoPedido: dados['tipoEntrega'] || dados['tipoPedido'] || 'Comer no Local',
@@ -58,7 +54,7 @@ export class CozinhaComponent implements OnInit, OnDestroy {
             status: (dados['status'] || 'recebido').toLowerCase().trim()
           };
 
-          // Distribui nas raias com base no status salvo no Firestore
+          // Distribui nas raias com base no status salvo no banco
           if (pedidoFormatado.status === 'recebido' || pedidoFormatado.status === 'aguardando') {
             temporarioAguardando.push(pedidoFormatado);
           } else if (pedidoFormatado.status === 'preparando' || pedidoFormatado.status === 'na cozinha') {
@@ -74,9 +70,9 @@ export class CozinhaComponent implements OnInit, OnDestroy {
       this.pedidosProntos = temporarioProntos;
 
       this.atualizarContadores();
-    }, (erro) => {
+    }, error: (erro) => {
       console.error("Erro ao escutar pedidos na cozinha:", erro);
-    });
+    }});
   }
 
   atualizarContadores(): void {

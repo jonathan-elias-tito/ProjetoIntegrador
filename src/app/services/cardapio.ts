@@ -1,55 +1,48 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from '@angular/fire/firestore';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable, Subject, firstValueFrom, merge } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+import { API_URL, atualizarPeriodicamente } from './api';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CardapioService {
-  private firestore = inject(Firestore);
+  private http = inject(HttpClient);
+  private url = `${API_URL}/cardapio`;
 
-  getPratos(): Observable<any[]> {
-    return new Observable((subscriber) => {
-      // 🔄 Mudou de 'produtos' para 'cardapio'
-      const colRef = collection(this.firestore, 'cardapio');
+  /** Avisa as telas para recarregar logo depois de salvar/excluir. */
+  private recarregar$ = new Subject<void>();
 
-      const unsubscribe = onSnapshot(colRef,
-        (snapshot) => {
-          const pratos = snapshot.docs.map(doc => {
-            const prato = doc.data();
-            return {
-              id: doc.id,
-              nome: prato['nome'] || '',
-              preco: prato['preco'] || 0,
-              ingredientes: prato['ingredientes'] || []
-            };
-          });
-          subscriber.next(pratos);
-        },
-        (error) => subscriber.error(error)
-      );
-
-      return () => unsubscribe();
-    });
+  listar(): Observable<any[]> {
+    return this.http.get<any[]>(this.url);
   }
 
-  adicionarPrato(novoPrato: any) {
-    // 🔄 Mudou de 'produtos' para 'cardapio'
-    const colRef = collection(this.firestore, 'cardapio');
-    const { id, ...dadosParaSalvar } = novoPrato;
-    return addDoc(colRef, dadosParaSalvar);
+  /** Cardápio atualizado periodicamente e logo após cada alteração. */
+  getPratos(intervaloMs = 10000): Observable<any[]> {
+    return merge(
+      atualizarPeriodicamente(() => this.listar(), intervaloMs),
+      this.recarregar$.pipe(switchMap(() => this.listar()))
+    );
   }
 
-  atualizarPrato(id: string, atualizado: any) {
-    // 🔄 Mudou de 'produtos' para 'cardapio'
-    const documentoRef = doc(this.firestore, `cardapio/${id}`);
-    const { id: _, ...dadosParaAtualizar } = atualizado;
-    return updateDoc(documentoRef, dadosParaAtualizar);
+  async adicionarPrato(novoPrato: any): Promise<any> {
+    const { id, ...dados } = novoPrato;
+    const r = await firstValueFrom(this.http.post(this.url, dados));
+    this.recarregar$.next();
+    return r;
   }
 
-  deletarPrato(id: string) {
-    // 🔄 Mudou de 'produtos' para 'cardapio'
-    const documentoRef = doc(this.firestore, `cardapio/${id}`);
-    return deleteDoc(documentoRef);
+  async atualizarPrato(id: number | string, atualizado: any): Promise<any> {
+    const { id: _, ...dados } = atualizado;
+    const r = await firstValueFrom(this.http.put(`${this.url}/${id}`, dados));
+    this.recarregar$.next();
+    return r;
+  }
+
+  async deletarPrato(id: number | string): Promise<any> {
+    const r = await firstValueFrom(this.http.delete(`${this.url}/${id}`));
+    this.recarregar$.next();
+    return r;
   }
 }

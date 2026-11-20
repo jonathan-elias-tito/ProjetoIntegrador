@@ -1,16 +1,21 @@
 import { Component, inject, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Firestore, collection, onSnapshot, doc, addDoc, getDocs, writeBatch, setDoc } from '@angular/fire/firestore';
+import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { PedidoService } from '../../services/pedido';
+import { DashboardService, CustosFixos } from '../../services/dashboard';
+import { mensagemDeErro } from '../../services/api';
 
 @Component({
   selector: 'app-gerente-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css']
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  private firestore: Firestore = inject(Firestore);
+  private pedidoService = inject(PedidoService);
+  private dashboardService = inject(DashboardService);
   private cdr = inject(ChangeDetectorRef);
 
   // Status de operação do restaurante (Controla o botão verde/vermelho na tela)
@@ -30,11 +35,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ticketMedio = 0;
   bilheteMedio = 0;
 
-  // Custos individuais
+  // Custos individuais (carregados do banco; o dono pode editar no card "Custos Totais")
   custoAgua = 150.00;
   custoLuz = 300.00;
   custoFuncionarios = 2000.00;
   custoImpostos = 450.00;
+
+  // Formulário de edição dos custos
+  editandoCustos = false;
+  salvandoCustos = false;
+  formCustos: CustosFixos = { custoAgua: 0, custoLuz: 0, custoFuncionarios: 0, custoImpostos: 0 };
 
   // QUANTIDADES DE PEDIDOS POR CANAL
   qtdEntrega = 0;
@@ -70,10 +80,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // Lista focada no monitoramento operacional de Salão e Retirada
   pedidosPainel: any[] = [];
 
-  private unsubPedidos: any;
-  private unsubConfig: any;
+  private subPedidos: Subscription | null = null;
+  private subConfig: Subscription | null = null;
 
   ngOnInit(): void {
+    this.carregarCustos();
     this.ouvirStatusLoja();
     this.carregarMetricasDoDashboard();
   }
@@ -83,32 +94,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private desconectarOuvintes(): void {
-    if (this.unsubPedidos) {
-      this.unsubPedidos();
-      this.unsubPedidos = null;
-    }
-    if (this.unsubConfig) {
-      this.unsubConfig();
-      this.unsubConfig = null;
-    }
+    this.pararPedidos();
+    this.subConfig?.unsubscribe();
+    this.subConfig = null;
+  }
+
+  private pararPedidos(): void {
+    this.subPedidos?.unsubscribe();
+    this.subPedidos = null;
   }
 
   ouvirStatusLoja(): void {
-    const configRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
-    this.unsubConfig = onSnapshot(configRef, (docSnap) => {
-      if (docSnap.exists()) {
-        this.restauranteAberto = docSnap.data()['aberto'];
+    this.subConfig = this.dashboardService.getRestauranteStatusRealtime().subscribe(aberto => {
+      this.restauranteAberto = aberto;
 
-        if (!this.restauranteAberto) {
-          if (this.unsubPedidos) {
-            this.unsubPedidos();
-            this.unsubPedidos = null;
-          }
-          this.limparMetricasLocais();
-        }
-      } else {
-        setDoc(configRef, { aberto: true });
-        this.restauranteAberto = true;
+      if (!this.restauranteAberto) {
+        this.pararPedidos();
+        this.limparMetricasLocais();
+      } else if (!this.subPedidos) {
+        this.carregarMetricasDoDashboard();
       }
       this.cdr.detectChanges();
     });
@@ -149,16 +153,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   async alterarStatusRestaurante(): Promise<void> {
-    const configRef = doc(this.firestore, 'configuracao', 'statusRestaurante');
-
     if (this.restauranteAberto) {
       const confirmar = confirm("Atenção! Deseja realmente FECHAR A LOJA?\n\nO painel voltará a zero imediatamente.");
       if (!confirmar) return;
 
-      if (this.unsubPedidos) {
-        this.unsubPedidos();
-        this.unsubPedidos = null;
-      }
+      this.pararPedidos();
 
       const dadosRelatorio = {
         fat: this.faturamentoHoje,
@@ -177,10 +176,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
 
       try {
-        await setDoc(configRef, { aberto: false });
+        // O back-end salva o relatório, fecha a loja e limpa os pedidos
         await this.executarLimpezaEFechamento(dadosRelatorio);
       } catch (e) {
         console.error("Erro na rotina de fechamento:", e);
+        alert(mensagemDeErro(e, 'Erro ao fechar a loja.'));
       }
 
     } else {
@@ -188,12 +188,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (!confirmarAbrir) return;
 
       try {
-        await setDoc(configRef, { aberto: true });
+        await this.dashboardService.updateRestauranteStatus(true);
         this.restauranteAberto = true;
-        this.carregarMetricasDoDashboard();
+        if (!this.subPedidos) this.carregarMetricasDoDashboard();
         this.cdr.detectChanges();
       } catch (e) {
         console.error("Erro ao abrir loja:", e);
+        alert(mensagemDeErro(e, 'Erro ao abrir a loja.'));
       }
     }
   }
@@ -203,8 +204,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private async executarLimpezaEFechamento(d: any): Promise<void> {
-    try {
-      const notaDoDia = {
+    const notaDoDia = {
         dataFechamento: new Date().toLocaleString('pt-BR'),
         timestamp: Date.now(),
         faturamentoBruto: d.fat,
@@ -221,26 +221,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
         topPratosVendidos: d.pratos
       };
 
-      await addDoc(collection(this.firestore, 'fechamentos'), notaDoDia);
-
-      const pedidosRef = collection(this.firestore, 'pedidos');
-      const querySnapshot = await getDocs(pedidosRef);
-      const batch = writeBatch(this.firestore);
-
-      querySnapshot.forEach((documento) => {
-        batch.delete(documento.ref);
-      });
-
-      await batch.commit();
-    } catch (erro) {
-      console.error("Erro ao limpar dados do Firestore:", erro);
-    }
+    await this.dashboardService.fecharLoja(notaDoDia);
   }
 
   carregarMetricasDoDashboard(): void {
-    const pedidosRef = collection(this.firestore, 'pedidos');
+    this.pararPedidos();
 
-    this.unsubPedidos = onSnapshot(pedidosRef, (snapshot) => {
+    this.subPedidos = this.pedidoService.observarPedidos().subscribe({ next: (lista) => {
       if (!this.restauranteAberto) {
         this.limparMetricasLocais();
         this.cdr.detectChanges();
@@ -255,18 +242,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       const tempPedidosPainel: any[] = [];
 
-      snapshot.forEach(docSnap => {
-        const p = docSnap.data();
+      (lista || []).forEach((p: any) => {
 
         const statusPedido = (p['status'] || '').toString().toLowerCase().trim();
         const statusPagamento = (p['pago'] || p['pagamentoStatus'] || p['formaPagamento'] || '').toString().toLowerCase().trim();
-        const tipo = (p['tipoPedido'] || p['tipoEntrega'] || '').toString().toLowerCase().trim();
+        const tipoBruto = (p['tipoPedido'] || p['tipoEntrega'] || '').toString().toLowerCase().trim();
+        // O carrinho grava 'Entrega', 'Retirada no Local' ou 'Comer no Local'
+        const tipo = tipoBruto.includes('retirada') ? 'retirada'
+          : (tipoBruto.includes('comer') || tipoBruto.includes('sal')) ? 'salao'
+          : tipoBruto;
 
         if (tipo === 'salão' || tipo === 'salao' || tipo === 'retirada') {
           tempPedidosPainel.push({
-            id: docSnap.id,
-            numero: p['numeroPedido'] || p['id'] || docSnap.id.substring(0, 5),
-            cliente: p['nomeCliente'] || p['cliente'] || 'Cliente',
+            id: p['id'],
+            numero: p['numeroPedido'] || p['id'],
+            cliente: p['nomeCompleto'] || p['nomeCliente'] || 'Cliente',
             tipo: tipo === 'retirada' ? 'Retirada' : 'Salão',
             status: statusPedido,
             total: parseFloat(p['total'] || p['valorTotal'] || 0)
@@ -357,14 +347,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.ticketMedio = this.totalPedidosConcluidos > 0 ? (this.faturamentoHoje / this.totalPedidosConcluidos) : 0;
       this.bilheteMedio = this.ticketMedio;
 
-      this.lucroTotal = this.faturamentoHoje - this.custosTotais;
-      this.lucroLiquido = this.lucroTotal;
-
-      if (this.faturamentoHoje > 0) {
-        this.margemLucro = (this.lucroLiquido / this.faturamentoHoje) * 100;
-      } else {
-        this.margemLucro = 0;
-      }
+      this.recalcularLucro();
 
       const listaOrdenada = Object.keys(contagemPratos).map(nome => ({
         nome: nome,
@@ -386,14 +369,72 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
       this.maxVendasGrafico = listaOrdenada.length > 0 ? Math.max(...listaOrdenada.map(o => o.quantidade)) : 1;
 
-      this.custosDetalhados = [
-        { categoria: 'Funcionários', valor: this.custoFuncionarios },
-        { categoria: 'Luz / Energia', valor: this.custoLuz },
-        { categoria: 'Água', valor: this.custoAgua },
-        { categoria: 'Impostos', valor: this.custoImpostos }
-      ];
-
       this.cdr.detectChanges();
-    }, (err) => console.error(err));
+    }, error: (err) => console.error(err) });
+  }
+
+  // ===================== CUSTOS FIXOS EDITÁVEIS =====================
+
+  private aplicarCustos(c: CustosFixos): void {
+    this.custoAgua = Number(c.custoAgua) || 0;
+    this.custoLuz = Number(c.custoLuz) || 0;
+    this.custoFuncionarios = Number(c.custoFuncionarios) || 0;
+    this.custoImpostos = Number(c.custoImpostos) || 0;
+    this.recalcularLucro();
+  }
+
+  /** Recalcula custos totais, lucro e margem a partir dos valores atuais. */
+  recalcularLucro(): void {
+    this.custosTotais = this.custoAgua + this.custoLuz + this.custoFuncionarios + this.custoImpostos;
+    this.custosDetalhados = [
+      { categoria: 'Funcionários', valor: this.custoFuncionarios },
+      { categoria: 'Luz / Energia', valor: this.custoLuz },
+      { categoria: 'Água', valor: this.custoAgua },
+      { categoria: 'Impostos', valor: this.custoImpostos }
+    ];
+    this.lucroTotal = this.faturamentoHoje - this.custosTotais;
+    this.lucroLiquido = this.lucroTotal;
+    this.margemLucro = this.faturamentoHoje > 0 ? (this.lucroLiquido / this.faturamentoHoje) * 100 : 0;
+    this.cdr.detectChanges();
+  }
+
+  async carregarCustos(): Promise<void> {
+    try {
+      this.aplicarCustos(await this.dashboardService.getCustos());
+    } catch (err) {
+      console.error('Erro ao carregar custos:', err);
+    }
+  }
+
+  abrirEdicaoCustos(): void {
+    this.formCustos = {
+      custoAgua: this.custoAgua,
+      custoLuz: this.custoLuz,
+      custoFuncionarios: this.custoFuncionarios,
+      custoImpostos: this.custoImpostos
+    };
+    this.editandoCustos = true;
+  }
+
+  cancelarEdicaoCustos(): void {
+    this.editandoCustos = false;
+  }
+
+  async salvarCustos(): Promise<void> {
+    const valores = Object.values(this.formCustos).map(v => Number(v));
+    if (valores.some(v => isNaN(v) || v < 0)) {
+      alert('Preencha todos os custos com valores iguais ou maiores que zero.');
+      return;
+    }
+    this.salvandoCustos = true;
+    try {
+      this.aplicarCustos(await this.dashboardService.salvarCustos(this.formCustos));
+      this.editandoCustos = false;
+    } catch (err) {
+      alert(mensagemDeErro(err, 'Erro ao salvar os custos.'));
+    } finally {
+      this.salvandoCustos = false;
+      this.cdr.detectChanges();
+    }
   }
 }

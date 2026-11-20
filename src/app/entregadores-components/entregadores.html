@@ -37,7 +37,7 @@
 
           <div style="margin-bottom: 18px;">
             <span style="font-size: 0.85rem; color: #6b7280; display: block; margin-bottom: 4px; font-weight: 500;">Código:</span>
-            <span style="font-size: 1.7rem; font-weight: 700; color: #00875a; letter-spacing: 0.5px;">{{ p.codigoConfirmacao }}</span>
+            <span style="font-size: 1.1rem; font-weight: 600; color: #00875a;">Peça ao cliente na entrega</span>
           </div>
 
           <div class="bloco-endereco-cinza">
@@ -84,7 +84,7 @@
 
           <div style="margin-bottom: 18px;">
             <span style="font-size: 0.9rem; color: #4b5563; display: block; margin-bottom: 4px; font-weight: 500;">Código de Confirmação:</span>
-            <span style="font-size: 2.4rem; font-weight: 700; color: #2563eb; letter-spacing: 1px;">{{ p.codigoConfirmacao }}</span>
+            <span style="font-size: 1.2rem; font-weight: 600; color: #2563eb;">Peça o código ao cliente e clique em finalizar</span>
           </div>
 
           <div class="bloco-endereco-cinza" style="background-color: #eff6ff; border-color: #dbeafe;">
@@ -101,7 +101,7 @@
           <div style="margin-top: 18px;">
             <span style="font-size: 0.9rem; color: #4b5563; font-weight: 600;">Itens do pedido:</span>
             <div style="background-color: #f3f4f6; padding: 12px 16px; border-radius: 10px; font-size: 0.95rem; margin-top: 6px; color: #1f2937; font-weight: 600;">
-              1x {{ p.itens || p.nomePedido || 'Filé Mignon Grelhado' }}
+              <div *ngFor="let item of p.itens">{{ item.quantidade }}x {{ item.nome }}</div>
             </div>
           </div>
 

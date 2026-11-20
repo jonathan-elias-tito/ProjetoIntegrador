@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CardapioService } from '../../services/cardapio';
 import { EstoqueService } from '../../services/estoque';
 import { Subscription } from 'rxjs';
+import { mensagemDeErro } from '../../services/api';
 
 @Component({
   selector: 'app-cardapio',
@@ -247,21 +248,21 @@ export class CardapioComponent implements OnInit, OnDestroy {
           alert('Prato atualizado com sucesso no cardápio!');
           this.cancelar();
         })
-        .catch(err => console.error('Erro ao atualizar prato:', err));
+        .catch(err => alert(mensagemDeErro(err, 'Erro ao atualizar prato.')));
     } else {
       this.cardapioService.adicionarPrato(dadosParaSalvar)
         .then(() => {
           alert('Prato cadastrado com sucesso no cardápio!');
           this.cancelar();
         })
-        .catch(err => console.error('Erro ao adicionar prato:', err));
+        .catch(err => alert(mensagemDeErro(err, 'Erro ao adicionar prato.')));
     }
   }
 
   deletarPrato(id: string) {
     if (confirm('Deseja realmente excluir este prato do cardápio?')) {
       this.cardapioService.deletarPrato(id)
-        .catch(err => console.error('Erro ao deletar prato:', err));
+        .catch(err => alert(mensagemDeErro(err, 'Erro ao excluir prato.')));
     }
   }
 

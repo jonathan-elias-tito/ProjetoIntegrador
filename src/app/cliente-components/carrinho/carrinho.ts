@@ -1,7 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Firestore, collection, addDoc, doc, getDoc } from '@angular/fire/firestore';
+import { PedidoService } from '../../services/pedido';
+import { mensagemDeErro } from '../../services/api';
 
 @Component({
   selector: 'app-cliente-carrinho',
@@ -11,7 +12,7 @@ import { Firestore, collection, addDoc, doc, getDoc } from '@angular/fire/firest
   styleUrls: ['./carrinho.css']
 })
 export class CarrinhoClienteComponent implements OnInit {
-  private firestore: Firestore = inject(Firestore);
+  private pedidoService = inject(PedidoService);
 
   tipoEntrega: string = 'Entrega';
   formaPagamento: string = 'Pix';
@@ -101,35 +102,41 @@ export class CarrinhoClienteComponent implements OnInit {
     }
 
     try {
+      // Número do pedido, código de entrega, data e status são gerados pelo back-end
       const payloadPedido = {
-        clienteId: 'anonimo',
-        numeroPedido: Math.floor(10000 + Math.random() * 90000).toString(),
-        codigoEntrega: Math.floor(100000 + Math.random() * 900000).toString(),
-        dataHora: new Date().toLocaleString('pt-BR'),
-        status: 'Recebido',
-        tipoPedido: this.tipoEntrega, // Vinculado direto para as etapas do painel
+        tipoPedido: this.tipoEntrega,
+        tipoEntrega: this.tipoEntrega,
         formaPagamento: this.formaPagamento,
         pago: 'pago',
-        total: this.calcularTotalCarrinho(),
-        itens: this.itensCarrinho,
-        nomeCompleto: this.nomeCliente,
+        itens: this.itensCarrinho.map(item => ({
+          nome: item.nome,
+          quantidade: item.quantidade,
+          preco: item.preco
+        })),
+        nomeCompleto: this.nomeCliente.trim(),
         rua: this.tipoEntrega === 'Entrega' ? this.formEndereco.rua : '',
         numero: this.tipoEntrega === 'Entrega' ? this.formEndereco.numero : '',
+        complemento: this.tipoEntrega === 'Entrega' ? this.formEndereco.complemento : '',
         bairro: this.tipoEntrega === 'Entrega' ? this.formEndereco.bairro : '',
         cidade: this.tipoEntrega === 'Entrega' ? this.formEndereco.cidade : '',
         estado: this.tipoEntrega === 'Entrega' ? this.formEndereco.estado : '',
         cep: this.tipoEntrega === 'Entrega' ? this.formEndereco.cep : ''
       };
 
-      await addDoc(collection(this.firestore, 'pedidos'), payloadPedido);
-      alert('Pedido enviado com sucesso para a cozinha! 🎉');
+      const criado = await this.pedidoService.criarPedido(payloadPedido);
 
-      // ALTERADO: Não faz mais navigation. Apenas limpa a tela mantendo o cliente aqui.
+      // Guarda o id para a tela "Meus pedidos" mostrar só os pedidos deste navegador
+      const meus = JSON.parse(localStorage.getItem('meus_pedidos') || '[]');
+      meus.push(criado.id);
+      localStorage.setItem('meus_pedidos', JSON.stringify(meus));
+      alert(`Pedido #${criado.numeroPedido} enviado com sucesso para a cozinha! 🎉`);
+
+      // Não faz navigation. Apenas limpa a tela mantendo o cliente aqui.
       this.limparCarrinhoCompleto();
       this.nomeCliente = '';
 
     } catch (error) {
-      alert('Erro interno ao salvar pedido.');
+      alert(mensagemDeErro(error, 'Erro interno ao salvar pedido.'));
     }
   }
 }
