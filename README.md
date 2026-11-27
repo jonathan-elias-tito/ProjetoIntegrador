@@ -1,59 +1,35 @@
-# TrabalhoThiago
+# RestauranteApp
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.10.
+Sistema completo de gerenciamento para restaurantes, abrangendo desde o fluxo de pedidos no totem de autoatendimento até a gestão da cozinha, entregas e painel administrativo.
 
-## Development server
+## 🏗️ Arquitetura do Projeto
 
-To start a local development server, run:
+O sistema é composto por uma arquitetura separada entre **Frontend** e **Backend**:
 
-```bash
-ng serve
-```
+- **Frontend:** Desenvolvido em **Angular**, estruturado em componentes para diferentes perfis de acesso (Cliente, Cozinha, Entregadores, Gerente).
+- **Backend:** API RESTful desenvolvida em **Java** com **Spring Boot**, responsável pelas regras de negócio, persistência de dados e controle de acesso.
+- **Banco de Dados:** MySQL.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 🚀 Como Executar o Projeto Localmente
 
-## Code scaffolding
+Para rodar a aplicação em ambiente de desenvolvimento, é necessário executar o backend e o frontend simultaneamente.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Pré-requisitos
+- Java Development Kit (JDK 17 ou superior)
+- Node.js e Angular CLI instalados
+- MySQL Server (Local ou Nuvem)
 
-```bash
-ng generate component component-name
-```
+---
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### 1. Configuração do Banco de Dados
 
-```bash
-ng generate --help
-```
+O backend pode se conectar a um banco local ou a uma instância na nuvem (como o Aiven). Configure as credenciais no arquivo de propriedades do backend (`src/main/resources/application.properties`).
 
-## Building
+> ⚠️ **Aviso de Segurança:** Nunca exponha senhas reais ou credenciais de produção no GitHub. Utilize variáveis de ambiente ou substitua pelos seus dados locais.
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Exemplo de configuração (MySQL Local):**
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/defaultdb?useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=SUA_SENHA_LOCAL
+spring.jpa.hibernate.ddl-auto=update
